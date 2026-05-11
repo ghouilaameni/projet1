@@ -13,7 +13,7 @@ public class TestValeur {
     private Valeur valeurVarchar;
     
     @Before
-    public void beforeTest() {
+    public void avantTest() {
         this.valeurInt = new Valeur(TypeColonne.INT, 10);
         this.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuète");
     }
