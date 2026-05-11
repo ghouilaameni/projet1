@@ -1,1 +1,1 @@
-package pi_doo.model;
+package pi_doo.sgbd.modele;
