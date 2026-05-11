@@ -52,6 +52,7 @@ package modele {
         +getSchema() : Schema
         +getLignes() : List<Ligne>
         +afficher() : void
+        +getIdTable() : String
     }
 
     class Schema {

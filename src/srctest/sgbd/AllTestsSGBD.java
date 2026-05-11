@@ -1,4 +1,4 @@
-package pi_doo.sgbd;
+package pi_doo.modele;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
