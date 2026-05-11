@@ -6,6 +6,7 @@ public class Ligne {
     public Ligne(List<Valeur> valeurs) {
         this.valeurs = valeurs;
     }
+    
     public Valeur getValeur(int index) {
         return this.valeurs.get(index);
     }

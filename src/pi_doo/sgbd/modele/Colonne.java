@@ -10,12 +10,14 @@ public class Colonne{
     }
 
     public String getIdColonne() {
-        return idColonne;
+        return this.idColonne;
     }
+    
     public TypeColonne getTypeColonne() {
-        return typeColonne;
+        return this.typeColonne;
     }
+
     public void afficher() {
-        System.out.println("Colonne: " + idColonne + " Type: " + typeColonne);
+        System.out.println("Colonne: " + this.idColonne + " Type: " + this.typeColonne);
     }
 }
