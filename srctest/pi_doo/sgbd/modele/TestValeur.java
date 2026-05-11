@@ -4,38 +4,48 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class TestValeur {
 
-    private Valeur valeurInt;
-    private Valeur valeurVarchar;
+    private static Valeur valeurInt;
+    private static Valeur valeurVarchar;
     
-    @Before
-    public void avantTest() {
-        this.valeurInt = new Valeur(TypeColonne.INT, 10);
-        this.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuète");
+    @BeforeClass
+    public static void avantTest() {
+        TestValeur.valeurInt = new Valeur(TypeColonne.INT, 10);
+        TestValeur.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuete");
     }
 
     @Test
     public void testgetValeur() {
-        assertThat(valeurInt.getValeur(), is(equalTo(10)));
+        assertThat(TestValeur.valeurInt.getValeur(), equalTo(10));
     }
 
     @Test
-    public void testgetType() {
-        assertThat(valeurInt.getType(), is(equalTo(TypeColonne.INT)));
-        assertThat(valeurVarchar.getType(), is(equalTo(TypeColonne.VARCHAR)));
+    public void testgetTypeColonne() {
+        assertThat(TestValeur.valeurInt.getTypeColonne(), equalTo(TypeColonne.INT));
+        assertThat(TestValeur.valeurVarchar.getTypeColonne(), equalTo(TypeColonne.VARCHAR));
     }
 
     @Test
     public void testgetInt() {
-        assertThat(valeurInt.getInt(), is(equalTo(10)));
+        assertThat(TestValeur.valeurInt.getInt(), equalTo(10));
+    }
+
+    @Test(expected=TypeIncompatibleException.class)
+    public void testgetIntIncompatible() {
+        TestValeur.valeurVarchar.getInt();
     }
 
     @Test
     public void testgetString() {
-        assertThat(valeurVarchar.getString(), is(equalTo("cacahuète")));
+        assertThat(TestValeur.valeurVarchar.getString(), equalTo("cacahuete"));
+    }
+
+    @Test(expected=TypeIncompatibleException.class)
+    public void testgetStringIncompatible() {
+        TestValeur.valeurInt.getString();
     }
 }

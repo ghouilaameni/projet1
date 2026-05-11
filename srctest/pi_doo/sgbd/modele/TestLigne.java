@@ -9,46 +9,45 @@ import static org.hamcrest.Matchers.hasSize;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import pi_doo.sgbd.exception.IndexHorsLimitesException;
 
 public class TestLigne {
+    private static Ligne ligne;
+    private static Valeur v1;
+    private static Valeur v2;
 
-    private Ligne ligne;
-    private Valeur v1;
-    private Valeur v2;
-
-    @Before
-    public void avantTest() {
-        v1 = new Valeur(TypeColonne.INT, 42);
-        v2 = new Valeur(TypeColonne.VARCHAR, "Test");
-        List<Valeur> valeurs = Arrays.asList(v1, v2);
-        this.ligne = new Ligne(valeurs);
+    @BeforeClass
+    public static void avantTest() {
+        TestLigne.v1 = new Valeur(TypeColonne.INT, 42);
+        TestLigne.v2 = new Valeur(TypeColonne.VARCHAR, "Test");
+        List<Valeur> valeurs = Arrays.asList(TestLigne.v1, TestLigne.v2);
+        TestLigne.ligne = new Ligne(valeurs);
     }
 
     @Test
     public void testgetValeurs() {
-        assertThat(ligne.getValeurs(), is(notNullValue()));
-        assertThat(ligne.getValeurs(), hasSize(2));
+        assertThat(TestLigne.ligne.getValeurs(), containsInAnyOrder(TestLigne.v1, TestLigne.v2));
+        assertThat(TestLigne.ligne.getValeurs(), hasSize(2));
     }
 
     @Test
     public void testgetValeurIndex() {
-        assertThat(ligne.getValeur(0), is(equalTo(v1)));
-        assertThat(ligne.getValeur(1), is(equalTo(v2)));
-        assertThat(ligne.getValeur(0).getInt(), is(equalTo(42)));
-        assertThat(ligne.getValeur(1).getString(), is(equalTo("Test")));
+        assertThat(TestLigne.ligne.getValeur(0), equalTo(TestLigne.v1));
+        assertThat(TestLigne.ligne.getValeur(1), equalTo(TestLigne.v2));
+        assertThat(TestLigne.ligne.getValeur(0).getInt(), equalTo(42));
+        assertThat(TestLigne.ligne.getValeur(1).getString(), equalTo("Test"));
     }
 
     @Test(expected = IndexHorsLimitesException.class)
     public void testgetValeurIndexTropHaut() {
-        ligne.getValeur(2);
-}
+        TestLigne.ligne.getValeur(1000);
+    }
 
     @Test(expected = IndexHorsLimitesException.class)
-        public void testgetValeurIndexNegatif() {
-            ligne.getValeur(-1);
-}
+    public void testgetValeurIndexNegatif() {
+            TestLigne.ligne.getValeur(-1);
+    }
 }
