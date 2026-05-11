@@ -11,13 +11,17 @@ public class Afficher {
         for (Ligne ligne : table.getLignes()) {
             ligne.afficher();
         }
-
+    }
 
     public void static afficherLigne(Ligne ligne, Schema schema) {
         System.out.println("Ligne:");
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ligne.getValeurs().size(); i++) {
-            sb.append(schema.getColonnes().get(i).getIdColonne()).append(": ").append(ligne.getValeur(i).getValeur()).append(" ");
+            sb.append(schema.getColonnes().get(i).getIdColonne())
+            sb.append(": ")
+            sb.append(ligne.getValeur(i).getValeur()).append(" ");
         }
         System.out.println(sb.toString());
+    }
+
     }
