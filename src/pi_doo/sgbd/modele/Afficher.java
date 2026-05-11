@@ -1,0 +1,23 @@
+package pi_doo.sgbd.modele;
+
+public class Afficher {         
+    public static void afficherTable(Table table) {
+        System.out.println("Table: " + table.getIdTable());
+        System.out.println("Schéma:");
+        for (Colonne colonne : table.getSchema().getColonnes()) {
+            colonne.afficher();
+        }
+        System.out.println("Lignes:");
+        for (Ligne ligne : table.getLignes()) {
+            ligne.afficher();
+        }
+
+
+    public void static afficherLigne(Ligne ligne, Schema schema) {
+        System.out.println("Ligne:");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < ligne.getValeurs().size(); i++) {
+            sb.append(schema.getColonnes().get(i).getIdColonne()).append(": ").append(ligne.getValeur(i).getValeur()).append(" ");
+        }
+        System.out.println(sb.toString());
+    }
