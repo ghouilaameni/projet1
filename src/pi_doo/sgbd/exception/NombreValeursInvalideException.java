@@ -1,6 +1,6 @@
 package pi_doo.sgbd.exception;
-public class ValeurInvalideException extends LigneException {
-    public ValeurInvalideException(String message) {
+public class NombreValeursInvalideException extends LigneException {
+    public NombreValeursInvalideException(String message) {
         super(message);
     }
 }
