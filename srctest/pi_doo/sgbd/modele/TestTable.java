@@ -1,4 +1,4 @@
-/*package pi_doo.sgbd.modele;
+package pi_doo.sgbd.modele;
 
 import org.junit.Test;
 import org.junit.BeforeClass;
@@ -14,9 +14,17 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import pi_doo.sgbd.exception.InsertionException;
+import pi_doo.sgbd.condition.ConditionComparaison;
+import pi_doo.sgbd.condition.OperateurComparaison;
+import pi_doo.sgbd.condition.OperandeColonne;
+import pi_doo.sgbd.condition.OperandeValeur;
+
 public class TestTable {
     private static List<Colonne> listColonnes;
+    private static List<String> listColonnesString;
     private static List<Colonne> listColonnes2;
+    private static List<String> listColonnes2String;
     private static List<Valeur> listValeurs;
     private static List<Valeur> listValeurs2;
     private static Schema schema;
@@ -27,6 +35,11 @@ public class TestTable {
         TestTable.listColonnes = Collections.unmodifiableList(Arrays.asList(
                 new Colonne("ColonneTest", TypeColonne.INT),
                 new Colonne("ColonneTest2", TypeColonne.VARCHAR)
+        ));
+
+        TestTable.listColonnesString = Collections.unmodifiableList(Arrays.asList(
+                "ColonneTest",
+                "ColonneTest2"
         ));
 
         TestTable.listValeurs = Collections.unmodifiableList(Arrays.asList(
@@ -42,6 +55,12 @@ public class TestTable {
                 new Colonne("ColonneTest5", TypeColonne.VARCHAR)
         ));
 
+        TestTable.listColonnes2String = Collections.unmodifiableList(Arrays.asList(
+                "ColonneTest3",
+                "ColonneTest4",
+                "ColonneTest5"
+        ));
+
         TestTable.listValeurs2 = Collections.unmodifiableList(Arrays.asList(
                 new Valeur(TypeColonne.INT, 42),
                 new Valeur(TypeColonne.VARCHAR, "Test2"),
@@ -53,37 +72,33 @@ public class TestTable {
 
     @Before
     public void beforeTest() {
-        TestTable.table = new Table("TableTest", TestTable.schema);
+        this.table = new Table("TableTest", TestTable.schema);
     }
 
     @Test
     public void testTableGetIdTable() {
-        assertThat(TestTable.table.getIdTable(), equalTo("TableTest"));
+        assertThat(this.table.getIdTable(), equalTo("TableTest"));
     }
 
     @Test
     public void testTableGetSchema() {
-        assertThat(TestTable.table.getSchema(), equalTo(TestTable.schema));
+        assertThat(this.table.getSchema(), equalTo(TestTable.schema));
     }
 
     @Test
     public void testTableInserer() {
-        TestTable.table.inserer(
-            TestTable.listColonnes,
+        this.table.inserer(
+            TestTable.listColonnesString,
             TestTable.listValeurs
         );
-        assertThat(TestTable.table.getLignes(), hasSize(1));
-        Ligne ligne1 = TestTable.table.getLignes().get(0);
-        assertThat(ligne1.getValeur(TestTable.table.getSchema().getIndexColonne("ColonneTest")).getInt(), equalTo(42));
-        assertThat(ligne1.getValeur(TestTable.table.getSchema().getIndexColonne("ColonneTest2")).getString(), equalTo("Test"));
+        assertThat(this.table.getLignes(), hasSize(1));
+        Ligne ligne1 = this.table.getLignes().get(0);
+        assertThat(ligne1.getValeur(this.table.getSchema().getIndexColonne("ColonneTest")).getInt(), equalTo(42));
+        assertThat(ligne1.getValeur(this.table.getSchema().getIndexColonne("ColonneTest2")).getString(), equalTo("Test"));
 
         Table table2 = new Table("TableTest2", new Schema(TestTable.listColonnes2));
         table2.inserer(
-            Arrays.asList(
-                new Colonne("ColonneTest3", TypeColonne.INT),
-                new Colonne("ColonneTest4", TypeColonne.VARCHAR),
-                new Colonne("ColonneTest5", TypeColonne.VARCHAR)
-            ),
+            TestTable.listColonnes2String,
             TestTable.listValeurs2
         );
         assertThat(table2.getLignes(), hasSize(1));
@@ -95,29 +110,26 @@ public class TestTable {
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest5")).getString(), equalTo("Test3"));
     }
 
-    @Test(expected=InsertException.class)
+    @Test(expected=InsertionException.class)
     public void testTableInsererException() {
-        TestTable.table.inserer(
-            TestTable.listColonnes,
+        this.table.inserer(
+            TestTable.listColonnesString,
             TestTable.listValeurs2
         );
     }
 
-    @Test(expected=InsertException.class)
+    @Test(expected=InsertionException.class)
     public void testTableInsererException2() {
-        TestTable.table.inserer(
-            TestTable.listColonnes2,
+        this.table.inserer(
+            TestTable.listColonnes2String,
             TestTable.listValeurs2
         );
     }
 
-    @Test(expected=InsertException.class)
+    @Test(expected=InsertionException.class)
     public void testTableInsererException3() {
-        TestTable.table.inserer(
-            Arrays.asList(
-                new Colonne("ColonneTest3", TypeColonne.INT),
-                new Colonne("ColonneTest4", TypeColonne.VARCHAR)
-            ),
+        this.table.inserer(
+            TestTable.listColonnesString,
             Arrays.asList(
                 new Valeur(TypeColonne.INT, 42),
                 new Valeur(TypeColonne.VARCHAR, "Test2")
@@ -127,36 +139,36 @@ public class TestTable {
 
     @Test
     public void testTableGetLignes() {
-        assertThat(TestTable.table.getLignes(), hasSize(0));
+        assertThat(this.table.getLignes(), hasSize(0));
         Ligne ligne1 = new Ligne(TestTable.listValeurs);
-        TestTable.table.inserer(TestTable.listColonnes, TestTable.listValeurs);
-        assertThat(TestTable.table.getLignes(), hasSize(1));
-        assertThat(TestTable.table.getLignes().get(0), equalTo(ligne1));
+        this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
+        assertThat(this.table.getLignes(), hasSize(1));
+        assertThat(this.table.getLignes().get(0), equalTo(ligne1));
     }
 
     @Test
     public void testTableSupprimer() {
-        TestTable.table.inserer(TestTable.listColonnes, TestTable.listValeurs);
-        TestTable.table.inserer(TestTable.listColonnes, Arrays.asList(
+        this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
+        this.table.inserer(TestTable.listColonnesString, Arrays.asList(
             new Valeur(TypeColonne.INT, 43),
             new Valeur(TypeColonne.VARCHAR, "Test2")
         ));
         
-        assertThat(TestTable.table.getLignes(), hasSize(2));
-        int nb = TestTable.table.supprimer(new ConditionComparaison(
+        assertThat(this.table.getLignes(), hasSize(2));
+        int nb = this.table.supprimer(new ConditionComparaison(
             new OperandeColonne("ColonneTest"),
-            new OperandeValeur(new Valeur(TypeColonne.INT, 42)),
-            OperateurComparaison.EGAL
+            OperateurComparaison.EGAL,
+            new OperandeValeur(new Valeur(TypeColonne.INT, 42))
         ));
-        assertThat(TestTable.table.getLignes(), hasSize(1));
+        assertThat(this.table.getLignes(), hasSize(1));
         assertThat(nb, equalTo(1));
 
-        nb = TestTable.table.supprimer(new ConditionComparaison(
+        nb = this.table.supprimer(new ConditionComparaison(
             new OperandeColonne("ColonneTest"),
-            new OperandeValeur(new Valeur(TypeColonne.INT, 100)),
-            OperateurComparaison.SUPERIEUR
+            OperateurComparaison.SUPERIEUR,
+            new OperandeValeur(new Valeur(TypeColonne.INT, 100))
         ));
-        assertThat(TestTable.table.getLignes(), hasSize(1));
+        assertThat(this.table.getLignes(), hasSize(1));
         assertThat(nb, equalTo(0));
     }
-}*/
+}
