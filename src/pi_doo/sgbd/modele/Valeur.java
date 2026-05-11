@@ -10,17 +10,18 @@ public class Valeur {
     }
 
     public Object getValeur() {
-        return valeur;
+        return this.valeur;
     }
+    
     public int getInt() {
-        return (int) valeur;
+        return (int) this.valeur;
     }
 
     public String getString() {
-        return (String) valeur;
+        return (String) this.valeur;
     }
 
     public TypeColonne getType() {
-        return type;
+        return this.type;
     }
 }
