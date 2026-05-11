@@ -43,7 +43,7 @@ package modele {
         -compteursSerial : Map<String, Integer>
 
         +Table(idTable : String, schema : Schema)
-        -verifierColonnesInsertion(colonnes : List<String>) : void
+        -verifierColonnesInsertion(colonnes : List<String>) : boolean
         -ligneValide(ligne : Ligne) : boolean
         +inserer(colonnes : List<String>, valeurs : List<Valeur>) : void
         -genererIndexSerial(idColonne : String) : Valeur
@@ -93,7 +93,7 @@ package modele {
         +getValeur() : Object
         +getInt() : int
         +getString() : String
-        +getType() : TypeColonne
+        +getTypeColonne() : TypeColonne
     }
 
     enum TypeColonne{
