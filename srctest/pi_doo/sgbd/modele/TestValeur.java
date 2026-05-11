@@ -7,6 +7,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import pi_doo.sgbd.exception.TypeIncompatibleException;
+
 public class TestValeur {
 
     private static Valeur valeurInt;
@@ -25,8 +27,8 @@ public class TestValeur {
 
     @Test
     public void testgetTypeColonne() {
-        assertThat(TestValeur.valeurInt.getTypeColonne(), equalTo(TypeColonne.INT));
-        assertThat(TestValeur.valeurVarchar.getTypeColonne(), equalTo(TypeColonne.VARCHAR));
+        assertThat(TestValeur.valeurInt.getType(), equalTo(TypeColonne.INT));
+        assertThat(TestValeur.valeurVarchar.getType(), equalTo(TypeColonne.VARCHAR));
     }
 
     @Test

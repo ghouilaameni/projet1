@@ -14,7 +14,7 @@ public class Base{
         this.tables = new HashMap<>();
     }
 
-    public Table geTable(String nomTable) {
+    public Table getTable(String nomTable) {
         return tables.get(nomTable);
     }
     
@@ -26,16 +26,21 @@ public class Base{
         return listeTables;
     }
 
+    public List<String> listerTables() {
+        return new ArrayList<>(tables.keySet());
+    }
+
     public boolean contientTable(String idTable) {
         return tables.containsKey(idTable);
     }
 
-    public void creerTable(String idTable, Schema schematable) throws TableException {
+    public Table creerTable(String idTable, Schema schematable) throws TableException {
         if (contientTable(idTable)) {
             throw new TableException("La table " + idTable + " existe déjà dans la base " + nom);
         }
         Table table = new Table(idTable, schematable);
         tables.put(idTable, table);
+        return table;
     }
 
     public void supprimerTable(String idTable) throws TableInexistanteException {
@@ -45,11 +50,11 @@ public class Base{
         tables.remove(idTable);
     }
 
-    public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs) throws TableInexistanteException, NombreValeursInvalideException {
+    public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs) throws TableInexistanteException, NombreValeursInvalideException, ColonneInexistanteException, LigneException {
         if (!contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
-        Table table = geTable(idTable);
+        Table table = getTable(idTable);
         table.inserer(colonnes, valeurs);
     }
 

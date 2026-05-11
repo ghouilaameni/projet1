@@ -11,7 +11,10 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+
+import pi_doo.sgbd.exception.ColonneInexistanteException;
 
 public class TestSchema {
     private static List<Colonne> listColonnes;
@@ -27,49 +30,49 @@ public class TestSchema {
 
     @Before
     public void beforeTest() {
-        TestSchema.schema = new Schema(TestSchema.listColonnes);
+        this.schema = new Schema(TestSchema.listColonnes);
     }
 
     @Test
     public void testSchemaContientColonne() {
-        assertThat(TestSchema.schema.contientColonne("ColonneTest"), is(true));
-        assertThat(TestSchema.schema.contientColonne("ColonneTest2"), is(true));
-        assertThat(TestSchema.schema.contientColonne("ColonneInexistante"), is(false));
+        assertThat(this.schema.contientColonne("ColonneTest"), is(true));
+        assertThat(this.schema.contientColonne("ColonneTest2"), is(true));
+        assertThat(this.schema.contientColonne("ColonneInexistante"), is(false));
     }
 
     @Test
     public void testSchemaGetIndexColonne() {
-        assertThat(TestSchema.schema.getIndexColonne("ColonneTest"), is(0));
-        assertThat(TestSchema.schema.getIndexColonne("ColonneTest2"), is(1));
+        assertThat(this.schema.getIndexColonne("ColonneTest"), is(0));
+        assertThat(this.schema.getIndexColonne("ColonneTest2"), is(1));
     }
 
     @Test(expected=ColonneInexistanteException.class)
     public void testSchemaColonneInexistanteException() {
-        TestSchema.schema.getIndexColonne("ColonneInexistante");
+        this.schema.getIndexColonne("ColonneInexistante");
     }
 
     @Test
-    public void testSchemaGetColonne() {
-        assertThat(TestSchema.schema.getColonne("ColonneTest"), equalTo(TestSchema.listColonnes.get(0)));
-        assertThat(TestSchema.schema.getColonne("ColonneTest2"), equalTo(TestSchema.listColonnes.get(1)));
+    public void testSchemaGetColonne() throws ColonneInexistanteException {
+        assertThat(this.schema.getColonne("ColonneTest"), equalTo(TestSchema.listColonnes.get(0)));
+        assertThat(this.schema.getColonne("ColonneTest2"), equalTo(TestSchema.listColonnes.get(1)));
     }
 
     @Test(expected=ColonneInexistanteException.class)
-    public void testSchemaGetColonneInexistante() {
-        TestSchema.schema.getColonne("ColonneInexistante");
+    public void testSchemaGetColonneInexistante() throws ColonneInexistanteException {
+        this.schema.getColonne("ColonneInexistante");
     }
 
     @Test
     public void testSchemaGetColonnes() {
-        assertThat(TestSchema.schema.getColonnes(), equalTo(TestSchema.listColonnes));
-        assertThat(TestSchema.schema.getColonnes(), hasSize(TestSchema.listColonnes.size()));
+        assertThat(this.schema.getColonnes(), equalTo(TestSchema.listColonnes));
+        assertThat(this.schema.getColonnes(), hasSize(TestSchema.listColonnes.size()));
     }
 
     @Test
     public void testSchemaValeurValide() {
-        assertThat(TestSchema.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.SERIAL, 1)), is(true));
-        assertThat(TestSchema.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.VARCHAR, "Test")), is(true));
-        assertThat(TestSchema.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.VARCHAR, "Test")), is(false));
-        assertThat(TestSchema.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.SERIAL, 1)), is(false));
+        assertThat(this.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.SERIAL, 1)), is(true));
+        assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.VARCHAR, "Test")), is(true));
+        assertThat(this.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.VARCHAR, "Test")), is(false));
+        assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.SERIAL, 1)), is(false));
     }
 }
