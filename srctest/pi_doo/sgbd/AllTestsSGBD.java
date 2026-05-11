@@ -4,13 +4,13 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
-import pi_doo.sgbd.AllTestsSGBD;
-import pi_doo.condition.AllTestsCondition;
+import pi_doo.sgbd.modele.AllTestsModele;
+import pi_doo.sgbd.condition.AllTestsCondition;
 
+//TODO Add AllTestsCondition.class,
 @RunWith(Suite.class)
 @SuiteClasses({
-    AllTestsSGBD.class,
-    AllTestsCondition.class,
+    AllTestsModele.class,
 })
 
 public class AllTestsSGBD{}

@@ -18,15 +18,12 @@ public class ConditionComparaison implements Condition{
         this.operateur = operateur;
     }
 
-    public boolean evaluer(Ligne ligne,Schema schema)  {
+    public boolean evaluer(Ligne ligne,Schema schema)   {
     
         Valeur valGauche = gauche.evaluer(ligne, schema);
         Valeur valDroite = droite.evaluer(ligne, schema);
-        try {
-            return comparer(valGauche, valDroite);
-        } catch (TypeIncompatibleException | ConditionInvalideException e) {
-            throw new RuntimeException(e.getMessage());
-        }
+        return comparer(valGauche, valDroite);
+       
     }
 
     public boolean comparer(Valeur a, Valeur b) throws TypeIncompatibleException, ConditionInvalideException {

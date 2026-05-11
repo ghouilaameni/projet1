@@ -21,7 +21,7 @@ public class TestColonne {
     @BeforeClass
     public static void beforeClass() {
         TestColonne.colonne = new Colonne("TestColonne", TypeColonne.INT);
-        TestColonne.colonne = new Colonne("TestColonne2", TypeColonne.VARCHAR);
+        TestColonne.colonne2 = new Colonne("TestColonne2", TypeColonne.VARCHAR);
     }
 
     @Test
@@ -38,6 +38,6 @@ public class TestColonne {
     @Test
     public void testColonneGetTypeColonne(){
         assertThat(TestColonne.colonne.getTypeColonne(), equalTo(TypeColonne.INT));
-        assertThat(TestColonne.colonne.getTypeColonne(), equalTo(TypeColonne.VARCHAR));
+        assertThat(TestColonne.colonne2.getTypeColonne(), equalTo(TypeColonne.VARCHAR));
     }
 }
