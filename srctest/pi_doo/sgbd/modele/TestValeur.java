@@ -5,7 +5,6 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class TestValeur{
@@ -13,10 +12,10 @@ public class TestValeur{
     private Valeur valeurInt;
     private Valeur valeurVarchar;
     
-    @BeforeClass
-    public void beforeClass(){
+    @Before
+    public void beforeTest() {
         this.valeurInt = new Valeur(TypeColonne.INT, 10);
-    }
+        this.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuète");
 
     @Test
     public void testgetValeur(){
@@ -31,11 +30,6 @@ public class TestValeur{
     @Test
     public void testgetInt(){
         assertEquals(10, valeurInt.getInt());
-    }
-
-    @Before
-    public void beforeTest(){
-        this.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuète");
     }
 
     @Test
