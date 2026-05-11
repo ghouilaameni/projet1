@@ -7,14 +7,17 @@ public class Ligne {
         this.valeurs = valeurs;
     }
     public Valeur getValeur(int index) {
-        return valeurs.get(index);
+        return this.valeurs.get(index);
     }
+
     public List<Valeur> getValeurs() {
-        return valeurs;
+        return this.valeurs;
     }
+
+    // TODO Passer par un StringBuilder
     public void afficher() {
         System.out.print("Ligne: ");
-        for (Valeur v : valeurs) {
+        for (Valeur v : this.valeurs) {
             System.out.print(v.getValeur() + " ");
         }
         System.out.println();
