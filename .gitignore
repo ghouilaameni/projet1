@@ -3,3 +3,5 @@ classes/
 
 doc/
 *.DS_Store
+
+.vscode/
