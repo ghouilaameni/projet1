@@ -38,8 +38,12 @@ public class Schema {
         return colonnes;
     }
     
-    public boolean valeurValide(String idColonne, Valeur valeur) {
-        Colonne colonne = getColonne(idColonne);
-        return colonne.getType().equals(valeur.getType());
+    public boolean valeurValide(String idColonne, Valeur valeur)  {
+        try {
+            Colonne colonne = getColonne(idColonne);
+            return colonne.getTypeColonne().equals(valeur.getType());
+        } catch (ColonneInexistanteException e) {
+            return false;
+        }
     }
 }
