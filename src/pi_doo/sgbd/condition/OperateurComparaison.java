@@ -1,4 +1,4 @@
-package pi_doo.condition;
+package pi_doo.sgbd.condition;
 
 public enum OperateurComparaison {
     EGAL,
