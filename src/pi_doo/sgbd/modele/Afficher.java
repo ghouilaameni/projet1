@@ -13,12 +13,12 @@ public class Afficher {
         }
     }
 
-    public void static afficherLigne(Ligne ligne, Schema schema) {
+    public static void afficherLigne(Ligne ligne, Schema schema) {
         System.out.println("Ligne:");
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ligne.getValeurs().size(); i++) {
-            sb.append(schema.getColonnes().get(i).getIdColonne())
-            sb.append(": ")
+            sb.append(schema.getColonnes().get(i).getIdColonne());
+            sb.append(": ");
             sb.append(ligne.getValeur(i).getValeur()).append(" ");
         }
         System.out.println(sb.toString());
