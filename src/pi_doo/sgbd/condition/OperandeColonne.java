@@ -12,6 +12,6 @@ public class OperandeColonne implements Operande {
     }
 
     public Valeur evaluer(Ligne ligne, Schema schema){
-        return ligne.getValeur(Schema.getIndexColonne(this.idColonne));
+        return ligne.getValeur(schema.getIndexColonne(this.idColonne));
     }
 }
