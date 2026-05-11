@@ -1,93 +1,83 @@
-# PI_DOO
+# 🦇 Student Gotham Bat Database (SGBD)
 
+Bienvenue dans l'équipe technique de la Batcave. Gotham City sombre dans le chaos informationnel, et le Chevalier Noir a besoin d'un outil fiable pour recenser ses alliés, ses ennemis et ses gadgets. Les solutions du commerce étant trop facilement piratables par le Joker, ce projet consiste à bâtir notre propre moteur de base de données relationnelle "from scratch" en Java.
 
+## 👥 Équipe et Auteurs
 
-## Getting started
+Ce projet a été réalisé par le **Groupe 7** :
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+* **GHOUILA** Amani
+* **BARRY** Mamadou Alpha
+* **GRONDIN** Yann
+* **WAKED** Kevin
+* **DOUBET** Edouard
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## ⚙️ Fonctionnement et Contraintes Techniques
 
-## Add your files
+* **Équipe** : Projet réalisé en groupe de 5 personnes.
+* **Gestion de version** : Utilisation d'un dépôt Git pour le travail collaboratif.
+* **Langage** : Développement exclusif en Java.
+* **Indépendance** : Zéro dépendance externe (aucune bibliothèque comme SQLite ou MySQL n'est autorisée).
+* **Interface** : Console interactive en ligne de commande.
+* **Sécurité des données** : Implémentation d'une sauvegarde automatique à la fermeture et d'une reprise de session au lancement.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🎯 Objectifs Fonctionnels
+
+Le SGBD supporte les opérations fondamentales suivantes :
+
+* **Définition des données (DDL)** : Création, suppression et listage des tables.
+* **Manipulation des données (DML)** : Insertion de tuples, gestion des ID auto-incrémentés via le type `SERIAL`, et suppression sélective avec la clause `WHERE`.
+* **Interrogation (DQL)** : Sélection de colonnes spécifiques (projection), filtrage avancé via des conditions logiques (>, <, =, AND, OR), et réalisation de jointures simples ou d'auto-jointures entre plusieurs tables.
+
+## 📜 Grammaire SQL Supportée
+
+Notre analyseur syntaxique supporte une sous-partie spécifique du SQL standard, insensible à la casse et ignorant les commentaires débutant par `--`. L'arbre syntaxique abstrait (AST) n'est pas explicitement construit ; l'analyseur appelle directement les méthodes du modèle.
+
+Toute commande doit se terminer par un point-virgule (`;`).
+
+```sql
+commande ::= ( commandeCreate | commandeInsert | commandeSelect | commandeDrop | commandeDelete | commandeTables | commandeExit ) ";"
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.insa-rouen.fr/25_26_pi_doo/pi_doo.git
-git branch -M main
-git push -uf origin main
+
+### Commandes supportées :
+
+* **CREATE TABLE** : `CREATE TABLE ID "(" colonne ( "," colonne )* ")"` avec les types `INT`, `SERIAL` ou `VARCHAR`.
+* **DROP TABLE** : `DROP TABLE ID`.
+* **INSERT INTO** : `INSERT INTO ID "(" ID ( "," ID )* ")" VALUES "(" valeur ( "," valeur )* ")"`.
+* **DELETE FROM** : `DELETE FROM ID [ WHERE expressionLogique ]`.
+* **SELECT** : `SELECT ( "*" | ID ( "," ID )* ) FROM source ( "," source )* [ WHERE expressionLogique ]`.
+* **TABLES** : `TABLES` pour lister les tables.
+* **EXIT / QUIT** : `EXIT` ou `QUIT` pour fermer la base.
+
+## 🧪 Exemples d'Utilisation
+
+Les scripts de tests démontrent les capacités du moteur.
+
+**Création et Insertion (avec auto-incrémentation SERIAL) :**
+
+```sql
+CREATE TABLE heroes (id SERIAL, nom VARCHAR, alias VARCHAR, base_id INT);
+INSERT INTO heroes (nom, alias, base_id) VALUES ("Nicola Malandain", "Batman", 1);
+
 ```
 
-## Integrate with your tools
 
-* [Set up project integrations](https://gitlab.insa-rouen.fr/25_26_pi_doo/pi_doo/-/settings/integrations)
 
-## Collaborate with your team
+**Jointures (Croisement de données) :**
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```sql
+SELECT heroes.nom, heroes.alias, bases.ville, bases.nom, gadgets.nom FROM heroes, bases, gadgets WHERE heroes.base_id = bases.id AND gadgets.hero_id = heroes.id;
 
-## Test and Deploy
+```
 
-Use the built-in continuous integration in GitLab.
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
 
-***
+## 🏗️ Architecture et Méthodologie
 
-# Editing this README
+Le développement a suivi une progression logique en 4 étapes :
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. **Modélisation & Conception** : Représentation théorique des bases, tables, lignes et types de données.
+2. **Cœur du Moteur** : Implémentation des classes de stockage et des opérations d'algèbre relationnelle (Sélection, Projection, Produit cartésien).
+3. **Parseur** : Interpréteur basé sur la grammaire stricte déclenchant les méthodes du moteur de base de données.
+4. **Persistance** : Système de sérialisation simple pour sauvegarder et charger les tables.

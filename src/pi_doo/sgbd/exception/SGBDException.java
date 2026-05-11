@@ -1,5 +1,5 @@
 package pi_doo.sgbd.exception;
-public class SGBDException extends Exception {
+public class SGBDException extends RuntimeException {
     public SGBDException(String message) {
         super(message);
     }

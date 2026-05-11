@@ -163,10 +163,10 @@ public class TestBase {
         Table table = base2.getTable("TableTest");
         Schema schema = table.getSchema();
         assertThat(table.getLignes(), hasSize(2));
-        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest")).getInt(), equalTo(1));
-        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest2")).getString(), equalTo("Test"));
-        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest")).getInt(), equalTo(2));
-        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest2")).getString(), equalTo("Test2"));
+        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest3")).getInt(), equalTo(1));
+        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest4")).getString(), equalTo("Test"));
+        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest3")).getInt(), equalTo(2));
+        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest4")).getString(), equalTo("Test2"));
     }
 
     //TODO : ajouter des tests pour les autres méthodes de Base Filtrer, Supprimer, Projeter

@@ -32,7 +32,7 @@ public class TestColonne {
     @Test
     public void testColonneGetIdColonne(){
         assertThat(TestColonne.colonne.getIdColonne(), equalTo("TestColonne"));
-        assertThat(TestColonne.colonne.getIdColonne(), equalTo("TestColonne2"));
+        assertThat(TestColonne.colonne2.getIdColonne(), equalTo("TestColonne2"));
     }
 
     @Test
