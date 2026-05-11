@@ -31,8 +31,8 @@ package modele {
         +supprimerTable(idTable : String) : void
         +inserer(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
         +supprimer(idTable : String, condition : Condition) : int
-        +filtrer(lignes : List<Ligne>, condition : Condition) : List<Ligne>
-        +projeter(lignes : List<Ligne>, colonnes : List<String) : List<Ligne>
+        +filtrer(lignes : List<Ligne>, schema : Schema, condition : Condition) : List<Ligne>
+        +projeter(lignes : List<Ligne>, schema : Schema, colonnes : List<String>) : List<Ligne>
         +afficher() : void
     }
 
@@ -43,6 +43,7 @@ package modele {
         -compteursSerial : Map<String, Integer>
 
         +Table(idTable : String, schema : Schema)
+        -verifierColonnesInsertion(colonnes : List<String>) : void
         -ligneValide(ligne : Ligne) : boolean
         +inserer(colonnes : List<String>, valeurs : List<Valeur>) : void
         -genererIndexSerial(idColonne : String) : Valeur
@@ -61,6 +62,7 @@ package modele {
         +contientColonne(idColonne : String) : boolean
         +getColonne(idColonne : String) : Colonne
         +getColonnes() : List<Colonne>
+        +valeurValide(idColonne : String, valeur : Valeur) : boolean
     }
 
     class Colonne {
@@ -102,7 +104,7 @@ package modele {
 
 package condition {
     interface Condition {
-        +evaluer(ligne : Ligne) : boolean
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
     }
 
     class ConditionLogique implements Condition {
@@ -111,7 +113,7 @@ package condition {
         -operateur : OperateurLogique
 
         +ConditionLogique(gauche : Condition, droite : Condition, operateur : OperateurLogique)
-        +evaluer(ligne : Ligne) : boolean
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
     }
 
     class ConditionComparaison implements Condition {
@@ -119,9 +121,9 @@ package condition {
         -droite : Operande
         -operateur : OperateurComparaison
 
-        +ConditionLogique(gauche : Condition, droite : Condition, operateur : OperateurLogique)
-        +evaluer(ligne : Ligne) : boolean
-        -comparer(a : Object, b : Object) : boolean
+        +ConditionComparaison(gauche : Operande, droite : Operande, operateur : OperateurComparaison)
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
+        -comparer(a : Valeur, b : Valeur) : boolean
 }
 
     enum OperateurLogique {
@@ -136,21 +138,21 @@ package condition {
     }
 
     interface Operande {
-        +evaluer(ligne : Ligne) : Object
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
     }
 
     class OperandeColonne implements Operande {
         -idColonne : String
 
         +OperandeColonne(idColonne : String)
-        +evaluer(ligne : Ligne) : Object
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
     }
 
     class OperandeValeur implements Operande {
-        -valeur : Object
+        -valeur : Valeur
 
-        +OperandeColonne(valeur : Object)
-        +evaluer(ligne : Ligne) : Object
+        +OperandeValeur(valeur : Valeur)
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
     }
 }
 
@@ -168,6 +170,7 @@ package exception {
     class ValeurInvalideException extends LigneException {}
     class TypeIncompatibleException extends LigneException {}
     class IndexHorsLimitesException extends LigneException {}
+    class ConditionInvalideException extends ModeleException {}
 }
 
 @enduml
