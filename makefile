@@ -2,12 +2,14 @@
 SRC_DIR=src
 SRC_TEST_DIR=srctest
 BIN_DIR=classes
+BIN_TEST_DIR=classestest
 DOC_DIR=doc
 
 JUNIT_JAR=/usr/share/java/junit4.jar
 HAMCREST_JAR=/usr/share/java/hamcrest-all.jar
 
 MAIN=main
+TEST_FILE=pi_doo.sgbd.AllTestsSGDB
 SOURCES=$(shell find $(SRC_DIR) -name "*.java")
 SOURCES_TESTS=$(shell find $(SRC_TEST_DIR) -name "*.java")
 

@@ -128,8 +128,8 @@ package condition {
 }
 
     enum OperateurLogique {
-        AND
-        OR
+        ET
+        OU
     }
 
     enum OperateurComparaison {

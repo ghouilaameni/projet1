@@ -61,4 +61,3 @@ public class Base{
         table.supprimer(condition);
     }
 }
-
