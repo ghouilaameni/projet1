@@ -23,20 +23,20 @@ public class TestBase {
     private Base base;
 
     @BeforeClass
-    public static void avantTest() {
+    public static void beforeClass() {
         TestBase.listColonnes1 = Collections.unmodifiableList(Arrays.asList(
                 new Colonne("ColonneTest", TypeColonne.SERIAL),
-                new Colonne("ColonneTest2", TypeColonne.STRING)
+                new Colonne("ColonneTest2", TypeColonne.VARCHAR)
         ));
 
         TestBase.listColonnes2 = Collections.unmodifiableList(Arrays.asList(
                 new Colonne("ColonneTest3", TypeColonne.INT),
-                new Colonne("ColonneTest4", TypeColonne.STRING)
+                new Colonne("ColonneTest4", TypeColonne.VARCHAR)
         ));
     }
 
     @Before
-    public void avantChaqueTest() {
+    public void beforeTest() {
         TestBase.base = new Base();
         TestBase.base.creerTable(
             "TableTest",
@@ -126,11 +126,11 @@ public class TestBase {
     public void testBaseInserer(){
         List<Valeur> valeurs1 = Arrays.asList(
             new Valeur(TypeColonne.SERIAL, 1),
-            new Valeur(TypeColonne.STRING, "Test")
+            new Valeur(TypeColonne.VARCHAR, "Test")
         );
         List<Valeur> valeurs2 = Arrays.asList(
             new Valeur(TypeColonne.SERIAL, 2),
-            new Valeur(TypeColonne.STRING, "Test2")
+            new Valeur(TypeColonne.VARCHAR, "Test2")
         );
         Ligne ligne1 = new Ligne(valeurs1);
         Ligne ligne2 = new Ligne(valeurs2);
