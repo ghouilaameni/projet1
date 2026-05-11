@@ -1,4 +1,4 @@
-package pi_doo;
+package pi_doo.sgbd;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
@@ -13,4 +13,4 @@ import pi_doo.condition.AllTestsCondition;
     AllTestsCondition.class,
 })
 
-public class AllTests{}
+public class AllTestsSGBD{}
