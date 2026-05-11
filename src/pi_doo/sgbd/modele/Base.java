@@ -45,7 +45,7 @@ public class Base{
         tables.remove(idTable);
     }
 
-    public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs){
+    public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs) throws TableInexistanteException, NombreValeursInvalideException {
         if (!contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
@@ -53,11 +53,11 @@ public class Base{
         table.inserer(colonnes, valeurs);
     }
 
-    public void supprimer(String idTable, Condition condition) {
+    /*public void supprimer(String idTable, Condition condition) {
         if (!contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
         Table table = geTable(idTable);
         table.supprimer(condition);
-    }
+    } */
 }

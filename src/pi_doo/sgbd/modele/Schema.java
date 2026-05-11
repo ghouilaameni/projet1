@@ -33,4 +33,13 @@ public class Schema {
         }
         return colonnes.get(getIndexColonne(idColonne));
     }
+
+    public List<Colonne> getColonnes() {
+        return colonnes;
+    }
+    
+    public boolean valeurValide(String idColonne, Valeur valeur) {
+        Colonne colonne = getColonne(idColonne);
+        return colonne.getType().equals(valeur.getType());
+    }
 }
