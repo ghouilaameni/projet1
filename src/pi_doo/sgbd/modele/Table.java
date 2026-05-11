@@ -1,43 +1,131 @@
 package pi_doo.sgbd.modele;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.locks.Condition;
+
+import pi_doo.sgbd.condition.Condition;
+import pi_doo.sgbd.exception.ColonneInexistanteException;
+import pi_doo.sgbd.exception.LigneException;
+import pi_doo.sgbd.exception.NombreValeursInvalideException;
 
 class Table{
 
     private String idTable;
     private Schema schema;
     private List<Ligne> lignes;
-    private Map<String, Integer> compteursSerial;
+    private Map<String, Integer> compteursSerial; // Relie chaque colonne de type SERIAL à son compteur actuel
 
     public Table(String idTable, Schema schema) {
         this.idTable = idTable;
         this.schema = schema;
+        this.lignes = new ArrayList<>();
+        this.compteursSerial = new HashMap<>();
     }
 
-    private void verifierColonnesInsertion(List<String> colonnes) {
-
+    private boolean verifierColonnesInsertion(List<String> colonnes) {
+        for (String col : colonnes) {
+            if (!schema.contientColonne(col)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean ligneValide(Ligne ligne) {
-
+        // verif que le nombre de valeurs correspond au nombre de colonnes du schema
+        if (ligne.getValeurs().size() != schema.getColonnes().size()) {
+            return false;
+        }
+        // parcourt les colonnes du schema dans lordre
+        for (int i = 0; i < ligne.getValeurs().size(); i++) {
+            // pour chaque position on compare le type attendu et le type reel
+            TypeColonne typeColonne = schema.getColonnes().get(i).getTypeColonne();
+            Valeur val = ligne.getValeur(i);
+            if (val == null || !val.getType().equals(typeColonne)) {
+                // si une valeur est null ou que son type ne correspond pas au type attendu, la ligne n'est pas valide
+                return false;
+            }
+        }        
+        return true;
     }
 
-    public void inserer(List<String> colonnes, List<Valeur> valeurs) {
-
+    public void inserer(List<String> colonnes, List<Valeur> valeurs) throws ColonneInexistanteException, LigneException, NombreValeursInvalideException {
+        if (!verifierColonnesInsertion(colonnes)) {
+            throw new ColonneInexistanteException("Une ou plusieurs colonnes n'existent pas dans le schéma de la table " + idTable);
+        }
+        Ligne ligne = genererLigne(colonnes, valeurs);
+        if (!ligneValide(ligne)) {
+            throw new LigneException("La ligne ne correspond pas au schéma de la table " + idTable);
+        }
+        lignes.add(ligne);
     }
 
     private Valeur genererIndexSerial(String idColonne) {
-
+        // recuperer le compteur courant pour cette colonne SERIAL
+        // 0 si c la premiere fois, ce qui fera que le premier id généré sera 1
+        int compteur = compteursSerial.getOrDefault(idColonne, 0);
+        
+        compteur++;
+        
+        // stocker la nouvelle valeur du compteur dans la map
+        compteursSerial.put(idColonne, compteur);
+        
+        // creer et retourner une Valeur de type SERIAL avec le compteur généré
+        return new Valeur(TypeColonne.SERIAL, compteur);
     }
 
-    private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) {
-
+    private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) throws NombreValeursInvalideException {
+        // creer une liste vide qui contiendra toutes les valeurs dans lordre du schema
+        List<Valeur> valeursComplete = new ArrayList<>();
+        
+        // parcourir chaque colonne du schema dans son ordre
+        for (int i = 0; i < schema.getColonnes().size(); i++) {
+            // recuperer la colonne courante du schema
+            Colonne colonneSchema = schema.getColonnes().get(i);
+            String idColonneSchema = colonneSchema.getIdColonne();
+            TypeColonne type = colonneSchema.getTypeColonne();
+            
+            // chercher si cette colonne est dans la liste de colonnes fournies
+            int indexDansColonnes = colonnes.indexOf(idColonneSchema);
+            
+            if (indexDansColonnes != -1) {
+                // colonne trouvée dans la liste fournies, prendre sa valeur
+                valeursComplete.add(valeurs.get(indexDansColonnes));
+            } 
+            else if (type == TypeColonne.SERIAL) {
+                // colonne SERIAL non fournie, auto-generer sa valeur
+                valeursComplete.add(genererIndexSerial(idColonneSchema));
+            }
+            else {
+                // colonne non SERIAL et non fournie, ce n est pas valide
+                throw new NombreValeursInvalideException("La colonne " + idColonneSchema + " est obligatoire et n a pas été fournie");
+            }
+        }
+        
+        // creer et retourner la ligne complete alignée sur le schema
+        return new Ligne(valeursComplete);
     }
 
     public int supprimer(Condition condition) {
-
+        // initialiser le compteur de lignes supprimées
+        int compteur = 0;
+        
+        // boucler de la fin vers le debut pour eviter problemes d'indices lors de suppression
+        for (int i = lignes.size() - 1; i >= 0; i--) {
+            Ligne ligne = lignes.get(i);
+            
+            // evaluer la condition sur cette ligne avec le schema
+            if (condition.evaluer(ligne, schema)) {
+                // condition est vraie, supprimer la ligne a cet indice
+                lignes.remove(i);
+                compteur++;
+            }
+        }
+        
+        // retourner le nombre de lignes supprimées
+        return compteur;
     }
 
     public Schema getSchema() {
@@ -49,7 +137,11 @@ class Table{
     }
 
     public void afficher() {
-
+        System.out.println("Table: " + idTable);
+        System.out.println("Schéma: " + schema.getColonnes());
+        for (Ligne ligne : lignes) {
+            ligne.afficher();
+        }
     }
 
     public String getIdTable() {
