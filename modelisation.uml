@@ -9,6 +9,15 @@ modele.Ligne *-- "*" modele.Valeur
 modele.Valeur --> modele.TypeColonne
 modele.Colonne --> modele.TypeColonne
 
+modele.Base --> modele.Ligne
+
+condition.Condition --> modele.Ligne
+condition.Operande --> modele.Ligne
+condition.ConditionComparaison --> condition.Operande
+condition.ConditionComparaison --> condition.OperateurComparaison
+condition.ConditionLogique --> condition.Condition
+condition.ConditionLogique --> condition.OperateurLogique
+
 package modele {
     class Base {
         -tables : Map<String, Table>
@@ -22,6 +31,8 @@ package modele {
         +supprimerTable(idTable : String) : void
         +inserer(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
         +supprimer(idTable : String, condition : Condition) : int
+        +filtrer(lignes : List<Ligne>, condition : Condition) : List<Ligne>
+        +projeter(lignes : List<Ligne>, colonnes : List<String) : List<Ligne>
         +afficher() : void
     }
 
@@ -87,6 +98,76 @@ package modele {
         INT
         SERIAL
     }
+}
+
+package condition {
+    interface Condition {
+        +evaluer(ligne : Ligne) : boolean
+    }
+
+    class ConditionLogique implements Condition {
+        -gauche : Condition
+        -droite : Condition
+        -operateur : OperateurLogique
+
+        +ConditionLogique(gauche : Condition, droite : Condition, operateur : OperateurLogique)
+        +evaluer(ligne : Ligne) : boolean
+    }
+
+    class ConditionComparaison implements Condition {
+        -gauche : Operande
+        -droite : Operande
+        -operateur : OperateurComparaison
+
+        +ConditionLogique(gauche : Condition, droite : Condition, operateur : OperateurLogique)
+        +evaluer(ligne : Ligne) : boolean
+        -comparer(a : Object, b : Object) : boolean
+}
+
+    enum OperateurLogique {
+        AND
+        OR
+    }
+
+    enum OperateurComparaison {
+        EGAL
+        SUPERIEUR
+        INFERIEUR
+    }
+
+    interface Operande {
+        +evaluer(ligne : Ligne) : Object
+    }
+
+    class OperandeColonne implements Operande {
+        -idColonne : String
+
+        +OperandeColonne(idColonne : String)
+        +evaluer(ligne : Ligne) : Object
+    }
+
+    class OperandeValeur implements Operande {
+        -valeur : Object
+
+        +OperandeColonne(valeur : Object)
+        +evaluer(ligne : Ligne) : Object
+    }
+}
+
+package exception {
+    class SGBDException extends Exception {}
+    class ModeleException extends SGBDException {}
+    class TableException extends ModeleException {}
+    class TableInexistanteException extends TableException {}
+    class TableDejaExistanteException extends TableException {}
+    class ColonneInexistanteException extends TableException {}
+    class ColonneDejaExistanteException extends TableException {}
+    class LigneException extends ModeleException {}
+    class InsertionException extends LigneException {}
+    class NombreValeursInvalideException extends InsertionException {}
+    class ValeurInvalideException extends LigneException {}
+    class TypeIncompatibleException extends LigneException {}
+    class IndexHorsLimitesException extends LigneException {}
 }
 
 @enduml
