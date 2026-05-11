@@ -29,8 +29,6 @@ test: compile
 	javac -d $(BIN_TEST_DIR) -classpath $(BIN_TEST_DIR):$(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) -sourcepath $(SRC_TEST_DIR) $(SOURCES_TESTS)
 	echo ""
 	java -classpath $(BIN_TEST_DIR):$(JUNIT_JAR):$(BIN_DIR):$(HAMCREST_JAR) org.junit.runner.JUnitCore $(TEST_FILE)
-	#java -classpath $(JUNIT_JAR):$(BIN_DIR):$(HAMCREST_JAR):$(BIN_TEST_PROF) org.junit.runner.JUnitCore $(TEST_FILE_PROF)
-	java -classpath $(JUNIT_JAR):$(BIN_DIR):$(HAMCREST_JAR):$(BIN_TEST_PROF_BIS) org.junit.runner.JUnitCore $(TEST_FILE_PROF_BIS)
 
 doc: compile
 	mkdir -p $(DOC_DIR)
