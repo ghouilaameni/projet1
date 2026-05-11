@@ -145,4 +145,6 @@ public class TestBase {
         assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest")).getInt(), equalTo(2));
         assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest2")).getString(), equalTo("Test2"));
     }
+
+    //TODO : ajouter des tests pour les autres méthodes de Base Filtrer, Supprimer, Projeter
 }
