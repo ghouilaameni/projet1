@@ -12,6 +12,8 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+import pi_doo.sgbd.exception.IndexHorsLimitesException;
+
 public class TestLigne {
 
     private Ligne ligne;
@@ -39,4 +41,14 @@ public class TestLigne {
         assertThat(ligne.getValeur(0).getInt(), is(equalTo(42)));
         assertThat(ligne.getValeur(1).getString(), is(equalTo("Test")));
     }
+
+    @Test(expected = IndexHorsLimitesException.class)
+    public void testgetValeurIndexTropHaut() {
+        ligne.getValeur(2);
+}
+
+    @Test(expected = IndexHorsLimitesException.class)
+        public void testgetValeurIndexNegatif() {
+            ligne.getValeur(-1);
+}
 }
