@@ -1,4 +1,4 @@
-package pi_doo.modele;
+package pi_doo.sgbd.modele;
 
 import org.junit.Test;
 import org.junit.BeforeClass;
