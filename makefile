@@ -2,6 +2,7 @@
 SRC_DIR=src
 SRC_TEST_DIR=srctest
 BIN_DIR=classes
+BIN_TEST_DIR=classestest
 DOC_DIR=doc
 
 JUNIT_JAR=/usr/share/java/junit4.jar

@@ -13,9 +13,10 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
-import pi_doo.exception.TableInexistanteException;
-import pi_doo.exception.TableDejaExistanteException;
+import pi_doo.sgbd.exception.TableInexistanteException;
+import pi_doo.sgbd.exception.TableDejaExistanteException;
 
 public class TestBase {
     private static List<Colonne> listColonnes1;
