@@ -16,6 +16,7 @@ public class TestValeur{
     public void beforeTest() {
         this.valeurInt = new Valeur(TypeColonne.INT, 10);
         this.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuète");
+    }
 
     @Test
     public void testgetValeur(){
@@ -37,3 +38,4 @@ public class TestValeur{
         assertThat(valeurVarchar, equalTo("cacahuète"));
     }
 }
+
