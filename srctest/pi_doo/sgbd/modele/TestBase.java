@@ -17,6 +17,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import pi_doo.sgbd.condition.ConditionComparaison;
+import pi_doo.sgbd.condition.OperandeColonne;
+import pi_doo.sgbd.condition.OperandeValeur;
+import pi_doo.sgbd.condition.OperateurComparaison;
 import pi_doo.sgbd.exception.TableInexistanteException;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.NombreValeursInvalideException;
@@ -43,7 +47,7 @@ public class TestBase {
     }
 
     @Before
-    public void beforeTest() throws TableException {
+    public void beforeTest() {
         this.base = new Base("TestBase");
         this.base.creerTable(
             "TableTest",
@@ -52,7 +56,7 @@ public class TestBase {
     }
 
     @Test
-    public void testBaseCreerTable() throws TableException {
+    public void testBaseCreerTable() {
         assertThat(this.base.creerTable(
             "TableTest2",
             new Schema(TestBase.listColonnes2)
@@ -66,7 +70,7 @@ public class TestBase {
     }
 
     @Test(expected=TableDejaExistanteException.class)
-    public void testTableDejaExistanteException() throws TableException {
+    public void testTableDejaExistanteException() {
         this.base.creerTable(
                 "TableTest",
                 new Schema(TestBase.listColonnes2)
@@ -136,25 +140,17 @@ public class TestBase {
             new Valeur(TypeColonne.INT, 1),
             new Valeur(TypeColonne.VARCHAR, "Test")
         );
-        List<Valeur> valeurs2 = Arrays.asList(
-            new Valeur(TypeColonne.INT, 2),
-            new Valeur(TypeColonne.VARCHAR, "Test2")
-        );
+
+        // Insertion dans le désordre
+        Valeur valeur3 = new Valeur(TypeColonne.INT, 2);
+        Valeur valeur4 = new Valeur(TypeColonne.VARCHAR, "Test2");
+        List<Valeur> valeurs2 = Arrays.asList(valeur4, valeur3);
 
         Base base2 = new Base("TestBaseInserer");
         base2.creerTable("TableTest", new Schema(TestBase.listColonnes2));
 
-        base2.inserer(
-            "TableTest",
-            Arrays.asList("ColonneTest3", "ColonneTest4"),
-            valeurs1
-        );
-
-        base2.inserer(
-            "TableTest",
-            Arrays.asList("ColonneTest3", "ColonneTest4"),
-            valeurs2
-        );
+        base2.inserer("TableTest", Arrays.asList("ColonneTest3", "ColonneTest4"), valeurs1);
+        base2.inserer("TableTest", Arrays.asList("ColonneTest4", "ColonneTest3"), valeurs2);
 
         Table table = base2.getTable("TableTest");
         Schema schema = table.getSchema();
@@ -162,11 +158,12 @@ public class TestBase {
         assertThat(lignes, hasSize(2));
         assertThat(lignes, containsInAnyOrder(
             hasProperty("valeurs", equalTo(valeurs1)),
-            hasProperty("valeurs", equalTo(valeurs2))
+            hasProperty("valeurs", containsInAnyOrder(valeur3, valeur4))
         ));
     }
 
-    public void testBaseInsererTableInexistanteException() throws TableInexistanteException, NombreValeursInvalideException, ColonneInexistanteException {
+    @Test(expected=TableInexistanteException.class)
+    public void testBaseInsererTableInexistanteException() {
         this.base.inserer(
             "TableInexistante",
             Arrays.asList("ColonneTest3", "ColonneTest4"),
@@ -175,7 +172,104 @@ public class TestBase {
                 new Valeur(TypeColonne.VARCHAR, "Test")
             )
         );
-     }
+    }
 
-    //TODO : ajouter des tests pour les autres méthodes de Base Filtrer, Supprimer, Projeter
+    @Test
+    public void testBaseFiltrer() {
+        for (int i = 1; i <= 5; i++) {
+            this.base.inserer(
+                "TableTest",
+                Arrays.asList("ColonneTest2"),
+                Arrays.asList(
+                    new Valeur(TypeColonne.VARCHAR, String.format("Test %d", i))
+                )
+            );
+        }
+
+        Schema schema = this.base.getTable("TableTest").getSchema();
+        List<Ligne> lignesFiltrees = base.filtrer(
+            this.base.getTable("TableTest").getLignes(),
+            schema,
+            new ConditionComparaison(
+                new OperandeColonne("ColonneTest2"),
+                OperateurComparaison.SUPERIEUR,
+                new OperandeValeur(new Valeur(TypeColonne.VARCHAR, "Test 3"))
+            )
+        );
+        assertThat(lignesFiltrees, hasSize(2));
+
+        List<Ligne> lignesFiltrees2 = base.filtrer(
+            this.base.getTable("TableTest").getLignes(),
+            schema,
+            new ConditionComparaison(
+                new OperandeColonne("ColonneTest2"),
+                OperateurComparaison.INFERIEUR,
+                new OperandeValeur(new Valeur(TypeColonne.VARCHAR, "Test 5"))
+            )
+        );
+        assertThat(lignesFiltrees2, hasSize(4));
+
+        List<Ligne> lignesFiltrees3 = base.filtrer(
+            lignesFiltrees2,
+            schema,
+            new ConditionComparaison(
+                new OperandeColonne("ColonneTest2"),
+                OperateurComparaison.EGAL,
+                new OperandeValeur(new Valeur(TypeColonne.VARCHAR, "Test 2"))
+            )
+        );
+        assertThat(lignesFiltrees3, hasSize(1));
+    }
+
+    @Test
+    public void testBaseProjeter() {
+        for (int i = 0; i <= 2; i++) {
+            this.base.inserer(
+                "TableTest",
+                Arrays.asList("ColonneTest2"),
+                Arrays.asList(
+                    new Valeur(TypeColonne.VARCHAR, String.format("Test %d", i))
+                )
+            );
+        }
+
+        Schema schema = this.base.getTable("TableTest").getSchema();
+        List<Ligne> lignesProjetees = base.projeter(
+            this.base.getTable("TableTest").getLignes(),
+            schema,
+            Arrays.asList("ColonneTest2")
+        );
+
+        assertThat(lignesProjetees, hasSize(3));
+        for (Ligne ligne : lignesProjetees) {
+            assertThat(ligne.getValeurs(), hasSize(1));
+            assertThat(ligne.getValeur(0).getType(), equalTo(TypeColonne.VARCHAR));
+        }
+
+        lignesProjetees = base.projeter(
+            this.base.getTable("TableTest").getLignes(),
+            schema,
+            Arrays.asList("ColonneTest", "ColonneTest2")
+        );
+        
+        assertThat(lignesProjetees, hasSize(3));
+        for (Ligne ligne : lignesProjetees) {
+            assertThat(ligne.getValeurs(), hasSize(2));
+            assertThat(ligne.getValeur(0).getType(), equalTo(TypeColonne.SERIAL));
+            assertThat(ligne.getValeur(1).getType(), equalTo(TypeColonne.VARCHAR));
+        }
+
+        lignesProjetees = base.projeter(
+            this.base.getTable("TableTest").getLignes(),
+            schema,
+            Arrays.asList("ColonneTest2", "ColonneTest")
+        );
+        
+        assertThat(lignesProjetees, hasSize(3));
+        for (Ligne ligne : lignesProjetees) {
+            assertThat(ligne.getValeurs(), hasSize(2));
+            assertThat(ligne.getValeur(0).getType(), equalTo(TypeColonne.VARCHAR));
+            assertThat(ligne.getValeur(1).getType(), equalTo(TypeColonne.SERIAL));
+        }
+    }
 }

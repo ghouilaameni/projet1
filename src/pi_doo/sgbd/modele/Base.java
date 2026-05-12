@@ -41,7 +41,7 @@ public class Base{
     }
     
     /**
-     * Retourne une liste de toutes les tables présentes dans la base de données.
+     * Retourne une liste de toutes les tables présentes dans la base de données
      * 
      * @return la liste des tables
      */
@@ -50,7 +50,7 @@ public class Base{
     }
 
     /**
-     * Retourne une liste des noms de toutes les tables présentes dans la base de données.
+     * Retourne une liste des noms de toutes les tables présentes dans la base de données
      * 
      * @return la liste des noms de tables
      */
@@ -59,7 +59,7 @@ public class Base{
     }
 
     /**
-     * Vérifie si une table avec un nom donné existe dans la base de données.
+     * Vérifie si une table avec un nom donné existe dans la base de données
      * 
      * @param idTable l'identifiant de la table
      * @return true si la table existe, false sinon
@@ -69,7 +69,7 @@ public class Base{
     }
 
     /**
-     * Crée une nouvelle table dans la base de données.
+     * Crée une nouvelle table dans la base de données
      * 
      * @param idTable l'identifiant de la table
      * @param schematable le schéma de la table
@@ -86,7 +86,7 @@ public class Base{
     }
 
     /**
-     * Supprime une table de la base de données.
+     * Supprime une table de la base de données
      * 
      * @param idTable l'identifiant de la table
      * @throws TableInexistanteException si la table n'existe pas dans la base de données
@@ -99,7 +99,7 @@ public class Base{
     }
 
     /**
-     * Insère une nouvelle ligne dans une table spécifique de la base de données.
+     * Insère une nouvelle ligne dans une table spécifique de la base de données
      * 
      * @param idTable l'identifiant de la table
      * @param colonnes la liste des noms de colonnes
@@ -114,7 +114,7 @@ public class Base{
     }
 
     /**
-     * Supprime des lignes d'une table spécifique de la base de données.
+     * Supprime des lignes d'une table spécifique de la base de données
      * 
      * @param idTable l'identifiant de la table
      * @param condition la condition pour sélectionner les lignes à supprimer
@@ -125,5 +125,43 @@ public class Base{
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
         this.getTable(idTable).supprimer(condition);
+    }
+
+    /**
+     * Filtre les lignes d'une table spécifique de la base de données en fonction d'une condition
+     * 
+     * @param idTable l'identifiant de la table
+     * @param condition la condition pour sélectionner les lignes à filtrer
+     * @return la liste des lignes filtrées
+     */
+    public List<Ligne> filtrer(List<Ligne> lignes, Schema schema, Condition condition) {
+        List<Ligne> result = new ArrayList<>();
+        for (Ligne ligne : lignes) {
+            if (condition.evaluer(ligne, schema)) {
+                result.add(ligne);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Projette les lignes d'une table spécifique de la base de données en fonction d'une liste de colonnes
+     * 
+     * @param lignes la liste des lignes à projeter
+     * @param schema le schéma de la table
+     * @param colonnes la liste des noms de colonnes à projeter
+     * @return la liste des lignes projetées
+     */
+    public List<Ligne> projeter(List<Ligne> lignes, Schema schema, List<String> colonnes) {
+        List<Ligne> result = new ArrayList<>();
+        for (Ligne ligne : lignes) {
+            List<Valeur> valeursProjetees = new ArrayList<>();
+            for (String idColonne : colonnes) {
+                int index = schema.getIndexColonne(idColonne);
+                valeursProjetees.add(ligne.getValeur(index));
+            }
+            result.add(new Ligne(valeursProjetees));
+        }
+        return result;
     }
 }
