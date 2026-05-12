@@ -1,9 +1,11 @@
 package pi_doo.sgbd.modele;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
 
+import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.TableInexistanteException;
 
@@ -12,41 +14,68 @@ import pi_doo.sgbd.exception.TableInexistanteException;
  */
 public class Base{
     private String nom; 
-    private HashMap<String, Table> tables;
+    private Map<String, Table> tables;
 
-    /* Constructeur de la classe Base. Initialise le nom de la base et la collection de tables. */
+    /**
+     * Constructeur de la classe Base. Initialise le nom de la base et la collection de tables
+     * 
+     * @param nom le nom de la base de données
+     */
     public Base(String nom) {
         this.nom = nom;
         this.tables = new HashMap<>();
     }
 
-    /* Méthodes pour gérer les tables dans la base de données. */
+    /**
+     * Retourne la table correspondant au nom donné
+     * 
+     * @param nomTable le nom de la table
+     * @return la table correspondante
+     * @throws TableInexistanteException si la table n'existe pas dans la base de données
+     */
     public Table getTable(String nomTable) {
         if (!this.contientTable(nomTable)){
             throw new TableInexistanteException(String.format("La table %s n'existe pas", nomTable));
         }
         return tables.get(nomTable);
     }
-    /* Méthode pour obtenir une liste de toutes les tables présentes dans la base de données. */
-    public ArrayList<Table> getTables() {
-        ArrayList<Table> listeTables = new ArrayList<>();
-        for (Table table : tables.values()) {
-            listeTables.add(table);
-        }
-        return listeTables;
+    
+    /**
+     * Retourne une liste de toutes les tables présentes dans la base de données.
+     * 
+     * @return la liste des tables
+     */
+    public List<Table> getTables() {
+        return new ArrayList<>(tables.values());
     }
 
-    /*Méthode pour lister les noms de toutes les tables présentes dans la base de données. */
+    /**
+     * Retourne une liste des noms de toutes les tables présentes dans la base de données.
+     * 
+     * @return la liste des noms de tables
+     */
     public List<String> listerTables() {
         return new ArrayList<>(tables.keySet());
     }
 
-    /*Méthode pour vérifier si une table avec un nom donné existe dans la base de données. */
+    /**
+     * Vérifie si une table avec un nom donné existe dans la base de données.
+     * 
+     * @param idTable l'identifiant de la table
+     * @return true si la table existe, false sinon
+     */
     public boolean contientTable(String idTable) {
         return tables.containsKey(idTable);
     }
 
-    /*Méthode pour créer une nouvelle table dans la base de données. Vérifie d'abord si une table avec le même nom existe déjà, et si c'est le cas, lance une exception. Sinon, crée la table et l'ajoute à la collection de tables. */
+    /**
+     * Crée une nouvelle table dans la base de données.
+     * 
+     * @param idTable l'identifiant de la table
+     * @param schematable le schéma de la table
+     * @return la table créée
+     * @throws TableDejaExistanteException si une table avec le même nom existe déjà
+     */
     public Table creerTable(String idTable, Schema schematable) {
         if (this.contientTable(idTable)) {
             throw new TableDejaExistanteException(String.format("La table %s existe dans la base %s", idTable, nom));
@@ -56,7 +85,12 @@ public class Base{
         return table;
     }
 
-    /*Méthode pour supprimer une table de la base de données. Vérifie d'abord si la table existe, et si ce n'est pas le cas, lance une exception. Sinon, supprime la table de la collection de tables. */
+    /**
+     * Supprime une table de la base de données.
+     * 
+     * @param idTable l'identifiant de la table
+     * @throws TableInexistanteException si la table n'existe pas dans la base de données
+     */
     public void supprimerTable(String idTable) {
         if (!this.contientTable(idTable)) {
             throw new TableInexistanteException(String.format("La table %s n'existe pas dans la base %s", idTable, nom));
@@ -64,7 +98,14 @@ public class Base{
         tables.remove(idTable);
     }
 
-    /*Méthode pour insérer une nouvelle ligne dans une table spécifique de la base de données. Vérifie d'abord si la table existe, et si ce n'est pas le cas, lance une exception. Sinon, récupère la table et appelle sa méthode d'insertion pour ajouter la nouvelle ligne. */
+    /**
+     * Insère une nouvelle ligne dans une table spécifique de la base de données.
+     * 
+     * @param idTable l'identifiant de la table
+     * @param colonnes la liste des noms de colonnes
+     * @param valeurs la liste des valeurs à insérer
+     * @throws TableInexistanteException si la table n'existe pas dans la base de données
+     */
     public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs) {
         if (!this.contientTable(idTable)) {
             throw new TableInexistanteException(String.format("La table %s n'existe pas dans la base %s", idTable, nom));
@@ -72,11 +113,17 @@ public class Base{
         this.getTable(idTable).inserer(colonnes, valeurs);
     }
 
-    /*public void supprimer(String idTable, Condition condition) {
-        if (!contientTable(idTable)) {
+    /**
+     * Supprime des lignes d'une table spécifique de la base de données.
+     * 
+     * @param idTable l'identifiant de la table
+     * @param condition la condition pour sélectionner les lignes à supprimer
+     * @throws TableInexistanteException si la table n'existe pas dans la base de données
+     */
+    public void supprimer(String idTable, Condition condition) {
+        if (!this.contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
-        Table table = geTable(idTable);
-        table.supprimer(condition);
-    } */
+        this.getTable(idTable).supprimer(condition);
+    }
 }

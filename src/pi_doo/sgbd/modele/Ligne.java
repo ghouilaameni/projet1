@@ -1,16 +1,33 @@
 package pi_doo.sgbd.modele;
 
 import java.util.List;
+import java.util.Collections;
+import java.util.ArrayList;
 
 import pi_doo.sgbd.exception.IndexHorsLimitesException;
 
+/**
+ * Représente une ligne d'une table, contenant une liste de valeurs correspondant aux colonnes du schéma
+ */
 public class Ligne {
     private List<Valeur> valeurs;
 
+    /**
+     * Crée une ligne à partir d'une liste de valeurs
+     * 
+     * @param valeurs la liste des valeurs de la ligne
+     */
     public Ligne(List<Valeur> valeurs) {
         this.valeurs = valeurs;
     }
     
+    /**
+     * Retourne la valeur à l'index donné dans la ligne
+     * 
+     * @param index l'index de la valeur à retourner
+     * @return la valeur à l'index donné
+     * @throws IndexHorsLimitesException si l'index est en dehors des limites de la liste de valeurs
+     */
     public Valeur getValeur(int index) {
         if (index < 0 || index > this.valeurs.size()-1){
             throw new IndexHorsLimitesException(String.format("Indice %d invalide pour une ligne de taille %d", index, this.valeurs.size()));
@@ -18,16 +35,24 @@ public class Ligne {
         return this.valeurs.get(index);
     }
 
+    /**
+     * Retourne une liste non modifiable des valeurs de la ligne
+     * 
+     * @return la liste des valeurs
+     */
     public List<Valeur> getValeurs() {
-        return this.valeurs;
+        return Collections.unmodifiableList(new ArrayList<>(this.valeurs));
     }
 
-    // TODO Passer par un StringBuilder
+    /**
+     * Affiche les détails de la ligne, y compris les valeurs de chaque colonne
+     */
     public void afficher() {
-        System.out.print("Ligne: ");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Ligne: ");
         for (Valeur v : this.valeurs) {
-            System.out.print(v.getValeur() + " ");
+            sb.append(v.getValeur()).append(" ");
         }
-        System.out.println();
+        System.out.println(sb.toString());
     }
 }

@@ -9,6 +9,7 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasProperty;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 
@@ -57,10 +58,11 @@ public class TestBase {
             new Schema(TestBase.listColonnes2)
         ), is(notNullValue()));
 
-        assertThat(this.base.getTable("TableTest2"), is(notNullValue()));
-        assertThat(this.base.getTable("TableTest2").getIdTable(), equalTo("TableTest2"));
-        assertThat(this.base.getTable("TableTest2").getSchema().getColonnes(), equalTo(TestBase.listColonnes2));
-        assertThat(this.base.getTable("TableTest2").getSchema().getColonnes(), hasSize(TestBase.listColonnes2.size()));
+        Table table = this.base.getTable("TableTest2");
+        assertThat(table, is(notNullValue()));
+        assertThat(table.getIdTable(), equalTo("TableTest2"));
+        assertThat(table.getSchema().getColonnes(), equalTo(TestBase.listColonnes2));
+        assertThat(table.getSchema().getColonnes(), hasSize(TestBase.listColonnes2.size()));
     }
 
     @Test(expected=TableDejaExistanteException.class)
@@ -87,11 +89,10 @@ public class TestBase {
         this.base.getTable("TableInexistante");
     }
 
-    // TODO Corriger les gets
     @Test
-    public void testBaseGetTables() throws TableException {
+    public void testBaseGetTables() {
         assertThat(this.base.getTables(), hasSize(1));
-        assertThat(this.base.getTables().get(0).getIdTable(), equalTo("TableTest"));
+        assertThat(this.base.getTables(), containsInAnyOrder(this.base.getTable("TableTest")));
 
         this.base.creerTable(
             "TableTest2",
@@ -99,12 +100,12 @@ public class TestBase {
         );
 
         assertThat(this.base.getTables(), hasSize(2));
-        assertThat(this.base.getTables().get(1).getIdTable(), equalTo("TableTest"));
-        assertThat(this.base.getTables().get(0).getIdTable(), equalTo("TableTest2"));
+        assertThat(this.base.getTables(), containsInAnyOrder(this.base.getTable("TableTest"),
+                                                                this.base.getTable("TableTest2")));
     }
 
     @Test
-    public void testBaseListerTables() throws TableException {
+    public void testBaseListerTables() {
         assertThat(this.base.listerTables(), equalTo(List.of("TableTest")));
 
         this.base.creerTable(
@@ -116,7 +117,7 @@ public class TestBase {
     }
 
     @Test
-    public void testBaseSupprimerTable() throws TableInexistanteException {
+    public void testBaseSupprimerTable() {
         assertThat(this.base.contientTable("TableTest"), is(true));
 
         this.base.supprimerTable("TableTest");
@@ -125,12 +126,12 @@ public class TestBase {
     }
 
     @Test(expected=TableInexistanteException.class)
-    public void testSupprimerTableInexistanteException() throws TableInexistanteException {
+    public void testSupprimerTableInexistanteException() {
         this.base.supprimerTable("TableInexistante");
     }
 
     @Test
-    public void testBaseInserer() throws TableInexistanteException, NombreValeursInvalideException, ColonneInexistanteException, LigneException, TableException {
+    public void testBaseInserer() {
         List<Valeur> valeurs1 = Arrays.asList(
             new Valeur(TypeColonne.INT, 1),
             new Valeur(TypeColonne.VARCHAR, "Test")
@@ -139,14 +140,9 @@ public class TestBase {
             new Valeur(TypeColonne.INT, 2),
             new Valeur(TypeColonne.VARCHAR, "Test2")
         );
-        Ligne ligne1 = new Ligne(valeurs1);
-        Ligne ligne2 = new Ligne(valeurs2);
 
         Base base2 = new Base("TestBaseInserer");
-        base2.creerTable(
-            "TableTest",
-            new Schema(TestBase.listColonnes2)
-        );
+        base2.creerTable("TableTest", new Schema(TestBase.listColonnes2));
 
         base2.inserer(
             "TableTest",
@@ -162,12 +158,24 @@ public class TestBase {
 
         Table table = base2.getTable("TableTest");
         Schema schema = table.getSchema();
-        assertThat(table.getLignes(), hasSize(2));
-        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest3")).getInt(), equalTo(1));
-        assertThat(table.getLignes().get(0).getValeur(schema.getIndexColonne("ColonneTest4")).getString(), equalTo("Test"));
-        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest3")).getInt(), equalTo(2));
-        assertThat(table.getLignes().get(1).getValeur(schema.getIndexColonne("ColonneTest4")).getString(), equalTo("Test2"));
+        List<Ligne> lignes = table.getLignes();
+        assertThat(lignes, hasSize(2));
+        assertThat(lignes, containsInAnyOrder(
+            hasProperty("valeurs", equalTo(valeurs1)),
+            hasProperty("valeurs", equalTo(valeurs2))
+        ));
     }
+
+    public void testBaseInsererTableInexistanteException() throws TableInexistanteException, NombreValeursInvalideException, ColonneInexistanteException {
+        this.base.inserer(
+            "TableInexistante",
+            Arrays.asList("ColonneTest3", "ColonneTest4"),
+            Arrays.asList(
+                new Valeur(TypeColonne.INT, 1),
+                new Valeur(TypeColonne.VARCHAR, "Test")
+            )
+        );
+     }
 
     //TODO : ajouter des tests pour les autres méthodes de Base Filtrer, Supprimer, Projeter
 }

@@ -1,13 +1,15 @@
 package pi_doo.sgbd.modele;
-/* 
+
+/**
  * Classe Colonne representant une colonne dans le schéma d'une table
  */
-public class Colonne{
+public class Colonne {
     private String idColonne;
     private TypeColonne typeColonne;
 
     /**
      * Constructeur de la classe Colonne
+     * 
      * @param idColonne
      * @param typeColonne
      */
@@ -18,7 +20,8 @@ public class Colonne{
 
     /**
      * Getter de l'identifiant de la colonne
-     * @return
+     * 
+     * @return l'identifiant de la colonne
      */
     public String getIdColonne() {
         return this.idColonne;
@@ -26,7 +29,8 @@ public class Colonne{
 
     /**
      * Getter du type de la colonne
-     * @return
+     * 
+     * @return le type de la colonne
      */
     public TypeColonne getTypeColonne() {
         return this.typeColonne;
@@ -36,6 +40,6 @@ public class Colonne{
      * Méthode pour afficher les informations de la colonne
      */
     public void afficher() {
-        System.out.println("Colonne: " + this.idColonne + " Type: " + this.typeColonne);
+        System.out.println(String.format("Colonne: %s Type: %s", this.idColonne, this.typeColonne));
     }
 }
