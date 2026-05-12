@@ -151,10 +151,10 @@ public class TestTable {
     @Test
     public void testTableGetLignes() {
         assertThat(this.table.getLignes(), hasSize(0));
-        Ligne ligne1 = new Ligne(TestTable.listValeurs);
         this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
         assertThat(this.table.getLignes(), hasSize(1));
-        assertThat(this.table.getLignes().get(0), is(equalTo(ligne1)));
+        Ligne ligne = this.table.getLignes().get(0);
+        assertThat(ligne.getValeurs(), equalTo(TestTable.listValeurs));
     }
 
     @Test

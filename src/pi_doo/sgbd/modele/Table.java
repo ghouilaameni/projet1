@@ -45,14 +45,17 @@ class Table{
         List<Colonne> colonnesSchema = this.schema.getColonnes();
         int count = 0;
         for (Colonne col : colonnesSchema) {
-            if (col.getTypeColonne() == TypeColonne.SERIAL
-                    && (!colonnes.contains(col.getIdColonne()) && col.getTypeColonne() != TypeColonne.SERIAL)){
+            if (col.getTypeColonne() == TypeColonne.SERIAL) {
+                if (colonnes.contains(col.getIdColonne())) {
+                    return false;
+                }
+            } else if (!colonnes.contains(col.getIdColonne())) {
                 return false;
             } else {
                 count++;
             }
         }
-        return count == colonnesSchema.size();
+        return count == colonnes.size();
     }
 
     /**
@@ -61,10 +64,11 @@ class Table{
      * @return true si la ligne est valide, false sinon
      */
     private boolean ligneValide(Ligne ligne) {
-        List<Colonne> colonnes = schema.getColonnes();
+        List<Colonne> colonnes = this.schema.getColonnes();
         if (ligne.getValeurs().size() != colonnes.size()) {
             return false;
         }
+
         for (int i = 0; i < ligne.getValeurs().size(); i++) {
             TypeColonne typeColonne = colonnes.get(i).getTypeColonne();
             Valeur val = ligne.getValeur(i);
@@ -84,12 +88,12 @@ class Table{
      * @throws NombreValeursInvalideException si une colonne obligatoire n'est pas fournie
      */
     public void inserer(List<String> colonnes, List<Valeur> valeurs) {
-        Ligne ligne = genererLigne(colonnes, valeurs);
-        if (!ligneValide(ligne)) {
-            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + idTable);
+        Ligne ligne = this.genererLigne(colonnes, valeurs);
+        if (!this.ligneValide(ligne)) {
+            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + this.idTable);
         }
 
-        lignes.add(ligne);
+        this.lignes.add(ligne);
     }
 
     /**
@@ -98,8 +102,8 @@ class Table{
      * @return la valeur générée pour la colonne
      */
     private Valeur genererIndexSerial(String idColonne) {
-        int compteur = compteursSerial.getOrDefault(idColonne, 0) + 1;
-        compteursSerial.put(idColonne, compteur);
+        int compteur = this.compteursSerial.getOrDefault(idColonne, 0) + 1;
+        this.compteursSerial.put(idColonne, compteur);
         return new Valeur(TypeColonne.SERIAL, compteur);
     }
 
@@ -110,29 +114,27 @@ class Table{
      * @return une ligne complète prête à être insérée
      * @throws NombreValeursInvalideException si une colonne obligatoire manque
      */
-    //TODO recheck
     private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) {
-        if (!colonnesValides(colonnes)) {
+        if (!this.colonnesValides(colonnes)) {
             throw new InsertionException("Une ou plusieurs colonnes sont manquantes pour l'insertion");
+        } else if (colonnes.size() != valeurs.size()) {
+            throw new InsertionException("Le nombre de colonnes et de valeurs doit être égal");
         }
+
         List<Valeur> listeValeurs = new ArrayList<>();
         
-        for (int i = 0; i < schema.getColonnes().size(); i++) {
-            Colonne colonneActuelle = schema.getColonnes().get(i);
+        for (int i = 0; i < this.schema.getColonnes().size(); i++) {
+            Colonne colonneActuelle = this.schema.getColonnes().get(i);
             String idColonne = colonneActuelle.getIdColonne();
             TypeColonne typeActuel = colonneActuelle.getTypeColonne();
             
             if (typeActuel.equals(TypeColonne.SERIAL)){
-                listeValeurs.add(genererIndexSerial(idColonne));
+                listeValeurs.add(this.genererIndexSerial(idColonne));
             } else {
                 int indexDansColonnes = colonnes.indexOf(idColonne);
-                /*if (indexDansColonnes == -1) {
-                    throw new NombreValeursInvalideException("La colonne " + idColonne + " est obligatoire et n'a pas été fournie");
-                }*/
                 listeValeurs.add(valeurs.get(indexDansColonnes));
             }
         }
-        
         return new Ligne(listeValeurs);
     }
 
@@ -142,22 +144,15 @@ class Table{
      * @return le nombre de lignes supprimées
      */
     public int supprimer(Condition condition) {
-        // initialiser le compteur de lignes supprimées
         int compteur = 0;
-        
-        // boucler de la fin vers le debut pour eviter problemes d'indices lors de suppression
-        for (int i = lignes.size() - 1; i >= 0; i--) {
-            Ligne ligne = lignes.get(i);
-            
-            // evaluer la condition sur cette ligne avec le schema
-            if (condition.evaluer(ligne, schema)) {
-                // condition est vraie, supprimer la ligne a cet indice
-                lignes.remove(i);
+        // Parcours à l'envers pour éviter les problèmes de suppression pendant l'itération
+        for (int i = this.lignes.size() - 1; i >= 0; i--) {
+            Ligne ligne = this.lignes.get(i);
+            if (condition.evaluer(ligne, this.schema)) {
+                this.lignes.remove(i);
                 compteur++;
             }
         }
-        
-        // retourner le nombre de lignes supprimées
         return compteur;
     }
 
@@ -181,9 +176,9 @@ class Table{
      * Affiche le contenu de la table.
      */
     public void afficher() {
-        System.out.println("Table: " + idTable);
-        System.out.println("Schéma: " + schema.getColonnes());
-        for (Ligne ligne : lignes) {
+        System.out.println("Table: " + this.idTable);
+        System.out.println("Schéma: " + this.schema.getColonnes());
+        for (Ligne ligne : this.lignes) {
             ligne.afficher();
         }
     }
@@ -193,7 +188,7 @@ class Table{
      * @return l'identifiant de la table
      */
     public String getIdTable() {
-        return idTable;
+        return this.idTable;
     }
 
 }
