@@ -1,4 +1,5 @@
 package pi_doo.sgbd.condition;
+
 import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.TypeColonne;
 import pi_doo.sgbd.modele.Valeur;
