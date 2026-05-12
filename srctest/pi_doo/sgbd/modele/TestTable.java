@@ -104,8 +104,8 @@ public class TestTable {
         assertThat(table2.getLignes(), hasSize(1));
         Ligne ligne2 = table2.getLignes().get(0);
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest3")).getInt(), equalTo(42));
-        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial1")).getString(), equalTo(0));
-        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial2")).getString(), equalTo(0));
+        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial1")).getInt(), equalTo(1));
+        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial2")).getInt(), equalTo(1));
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest4")).getString(), equalTo("Test2"));
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest5")).getString(), equalTo("Test3"));
     }
@@ -131,7 +131,18 @@ public class TestTable {
         this.table.inserer(
             TestTable.listColonnesString,
             Arrays.asList(
-                new Valeur(TypeColonne.INT, 42),
+                new Valeur(TypeColonne.VARCHAR, "ERREUR"),
+                new Valeur(TypeColonne.VARCHAR, "Test2")
+            )
+        );
+    }
+
+    @Test(expected=InsertionException.class)
+    public void testTableInsererException4() {
+        this.table.inserer(
+            TestTable.listColonnesString,
+            Arrays.asList(
+                new Valeur(TypeColonne.SERIAL, 45),
                 new Valeur(TypeColonne.VARCHAR, "Test2")
             )
         );
@@ -143,7 +154,7 @@ public class TestTable {
         Ligne ligne1 = new Ligne(TestTable.listValeurs);
         this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
         assertThat(this.table.getLignes(), hasSize(1));
-        assertThat(this.table.getLignes().get(0), equalTo(ligne1));
+        assertThat(this.table.getLignes().get(0), is(equalTo(ligne1)));
     }
 
     @Test

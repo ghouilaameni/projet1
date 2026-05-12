@@ -1,5 +1,7 @@
 package pi_doo.sgbd.modele;
 
+import pi_doo.sgbd.exception.TypeIncompatibleException;
+
 /**
  * Représente une valeur typée stockée dans une ligne.
  * Une valeur est associée à un type de colonne et contient un objet Java brut.
@@ -14,6 +16,10 @@ public class Valeur {
      * @param valeur l'objet Java représentant la valeur
      */
     public Valeur(TypeColonne type, Object valeur) {
+        if ((type == TypeColonne.VARCHAR && !(valeur instanceof String))
+            || ((type == TypeColonne.INT || type == TypeColonne.SERIAL) && !(valeur instanceof Integer))) {
+            throw new TypeIncompatibleException("Le type en entrée et le type de l'objet sont invalides");
+        }
         this.type = type;
         this.valeur = valeur;
     }
@@ -30,8 +36,11 @@ public class Valeur {
      * Retourne la valeur sous forme d'entier.
      * @return la valeur convertie en int
      */
-    public int getInt() {
-        return (int) this.valeur;
+    public Integer getInt() {
+        if (this.type == TypeColonne.VARCHAR){
+            throw new TypeIncompatibleException("Impossible de convertir en int");
+        }
+        return (Integer)this.valeur;
     }
 
     /**
@@ -39,7 +48,10 @@ public class Valeur {
      * @return la valeur convertie en String
      */
     public String getString() {
-        return (String) this.valeur;
+        if (this.type != TypeColonne.VARCHAR){
+            throw new TypeIncompatibleException("Impossible de convertir en String");
+        }
+        return (String)this.valeur;
     }
 
     /**

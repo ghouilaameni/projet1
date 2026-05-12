@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
 import pi_doo.sgbd.exception.LigneException;
 import pi_doo.sgbd.exception.NombreValeursInvalideException;
+import pi_doo.sgbd.exception.InsertionException;
 
 /**
  * Représente une table d'une base de données.
@@ -17,7 +19,6 @@ import pi_doo.sgbd.exception.NombreValeursInvalideException;
  * Gère l'insertion, la suppression et la validation des données.
  */
 class Table{
-
     private String idTable;
     private Schema schema;
     private List<Ligne> lignes;
@@ -40,13 +41,18 @@ class Table{
      * @param colonnes les noms des colonnes à vérifier
      * @return true si toutes les colonnes existent, false sinon
      */
-    private boolean verifierColonnesInsertion(List<String> colonnes) {
-        for (String col : colonnes) {
-            if (!schema.contientColonne(col)) {
+    private boolean colonnesValides(List<String> colonnes) {
+        List<Colonne> colonnesSchema = this.schema.getColonnes();
+        int count = 0;
+        for (Colonne col : colonnesSchema) {
+            if (col.getTypeColonne() == TypeColonne.SERIAL
+                    && (!colonnes.contains(col.getIdColonne()) && col.getTypeColonne() != TypeColonne.SERIAL)){
                 return false;
+            } else {
+                count++;
             }
         }
-        return true;
+        return count == colonnesSchema.size();
     }
 
     /**
@@ -55,20 +61,17 @@ class Table{
      * @return true si la ligne est valide, false sinon
      */
     private boolean ligneValide(Ligne ligne) {
-        // verif que le nombre de valeurs correspond au nombre de colonnes du schema
-        if (ligne.getValeurs().size() != schema.getColonnes().size()) {
+        List<Colonne> colonnes = schema.getColonnes();
+        if (ligne.getValeurs().size() != colonnes.size()) {
             return false;
         }
-        // parcourt les colonnes du schema dans lordre
         for (int i = 0; i < ligne.getValeurs().size(); i++) {
-            // pour chaque position on compare le type attendu et le type reel
-            TypeColonne typeColonne = schema.getColonnes().get(i).getTypeColonne();
+            TypeColonne typeColonne = colonnes.get(i).getTypeColonne();
             Valeur val = ligne.getValeur(i);
-            if (val == null || !val.getType().equals(typeColonne)) {
-                // si une valeur est null ou que son type ne correspond pas au type attendu, la ligne n'est pas valide
+            if (val == null || !typeColonne.equals(val.getType())) {
                 return false;
             }
-        }        
+        }
         return true;
     }
 
@@ -80,14 +83,12 @@ class Table{
      * @throws LigneException si la ligne générée ne correspond pas au schéma
      * @throws NombreValeursInvalideException si une colonne obligatoire n'est pas fournie
      */
-    public void inserer(List<String> colonnes, List<Valeur> valeurs) throws ColonneInexistanteException, LigneException, NombreValeursInvalideException {
-        if (!verifierColonnesInsertion(colonnes)) {
-            throw new ColonneInexistanteException("Une ou plusieurs colonnes n'existent pas dans le schéma de la table " + idTable);
-        }
+    public void inserer(List<String> colonnes, List<Valeur> valeurs) {
         Ligne ligne = genererLigne(colonnes, valeurs);
         if (!ligneValide(ligne)) {
-            throw new LigneException("La ligne ne correspond pas au schéma de la table " + idTable);
+            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + idTable);
         }
+
         lignes.add(ligne);
     }
 
@@ -97,16 +98,8 @@ class Table{
      * @return la valeur générée pour la colonne
      */
     private Valeur genererIndexSerial(String idColonne) {
-        // recuperer le compteur courant pour cette colonne SERIAL
-        // 0 si c la premiere fois, ce qui fera que le premier id généré sera 1
-        int compteur = compteursSerial.getOrDefault(idColonne, 0);
-        
-        compteur++;
-        
-        // stocker la nouvelle valeur du compteur dans la map
+        int compteur = compteursSerial.getOrDefault(idColonne, 0) + 1;
         compteursSerial.put(idColonne, compteur);
-        
-        // creer et retourner une Valeur de type SERIAL avec le compteur généré
         return new Valeur(TypeColonne.SERIAL, compteur);
     }
 
@@ -117,36 +110,30 @@ class Table{
      * @return une ligne complète prête à être insérée
      * @throws NombreValeursInvalideException si une colonne obligatoire manque
      */
-    private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) throws NombreValeursInvalideException {
-        // creer une liste vide qui contiendra toutes les valeurs dans lordre du schema
-        List<Valeur> valeursComplete = new ArrayList<>();
+    //TODO recheck
+    private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) {
+        if (!colonnesValides(colonnes)) {
+            throw new InsertionException("Une ou plusieurs colonnes sont manquantes pour l'insertion");
+        }
+        List<Valeur> listeValeurs = new ArrayList<>();
         
-        // parcourir chaque colonne du schema dans son ordre
         for (int i = 0; i < schema.getColonnes().size(); i++) {
-            // recuperer la colonne courante du schema
-            Colonne colonneSchema = schema.getColonnes().get(i);
-            String idColonneSchema = colonneSchema.getIdColonne();
-            TypeColonne type = colonneSchema.getTypeColonne();
+            Colonne colonneActuelle = schema.getColonnes().get(i);
+            String idColonne = colonneActuelle.getIdColonne();
+            TypeColonne typeActuel = colonneActuelle.getTypeColonne();
             
-            // chercher si cette colonne est dans la liste de colonnes fournies
-            int indexDansColonnes = colonnes.indexOf(idColonneSchema);
-            
-            if (indexDansColonnes != -1) {
-                // colonne trouvée dans la liste fournies, prendre sa valeur
-                valeursComplete.add(valeurs.get(indexDansColonnes));
-            } 
-            else if (type == TypeColonne.SERIAL) {
-                // colonne SERIAL non fournie, auto-generer sa valeur
-                valeursComplete.add(genererIndexSerial(idColonneSchema));
-            }
-            else {
-                // colonne non SERIAL et non fournie, ce n est pas valide
-                throw new NombreValeursInvalideException("La colonne " + idColonneSchema + " est obligatoire et n a pas été fournie");
+            if (typeActuel.equals(TypeColonne.SERIAL)){
+                listeValeurs.add(genererIndexSerial(idColonne));
+            } else {
+                int indexDansColonnes = colonnes.indexOf(idColonne);
+                /*if (indexDansColonnes == -1) {
+                    throw new NombreValeursInvalideException("La colonne " + idColonne + " est obligatoire et n'a pas été fournie");
+                }*/
+                listeValeurs.add(valeurs.get(indexDansColonnes));
             }
         }
         
-        // creer et retourner la ligne complete alignée sur le schema
-        return new Ligne(valeursComplete);
+        return new Ligne(listeValeurs);
     }
 
     /**
@@ -179,7 +166,7 @@ class Table{
      * @return le schéma de la table
      */
     public Schema getSchema() {
-        return schema;
+        return this.schema;
     }
 
     /**
@@ -187,7 +174,7 @@ class Table{
      * @return les lignes de la table
      */
     public List<Ligne> getLignes() {
-        return lignes;
+        return Collections.unmodifiableList(this.lignes);
     }
 
     /**

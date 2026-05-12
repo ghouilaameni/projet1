@@ -1,5 +1,9 @@
 package pi_doo.sgbd.modele;
+
 import java.util.List;
+
+import pi_doo.sgbd.exception.IndexHorsLimitesException;
+
 public class Ligne {
     private List<Valeur> valeurs;
 
@@ -8,6 +12,9 @@ public class Ligne {
     }
     
     public Valeur getValeur(int index) {
+        if (index < 0 || index > this.valeurs.size()-1){
+            throw new IndexHorsLimitesException(String.format("Indice %d invalide pour une ligne de taille %d", index, this.valeurs.size()));
+        }
         return this.valeurs.get(index);
     }
 

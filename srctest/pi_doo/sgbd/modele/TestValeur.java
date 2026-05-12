@@ -20,6 +20,21 @@ public class TestValeur {
         TestValeur.valeurVarchar = new Valeur(TypeColonne.VARCHAR, "cacahuete");
     }
 
+    @Test(expected=TypeIncompatibleException.class)
+    public void testValeurException() {
+        new Valeur(TypeColonne.INT, "Test");
+    }
+
+    @Test(expected=TypeIncompatibleException.class)
+    public void testValeurException2() {
+        new Valeur(TypeColonne.SERIAL, false);
+    }
+
+    @Test(expected=TypeIncompatibleException.class)
+    public void testValeurException3() {
+        new Valeur(TypeColonne.VARCHAR, 42);
+    }
+
     @Test
     public void testgetValeur() {
         assertThat(TestValeur.valeurInt.getValeur(), equalTo(10));
