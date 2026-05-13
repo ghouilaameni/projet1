@@ -55,4 +55,29 @@ public class Ligne {
         }
         System.out.println(sb.toString());
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || this.getClass() != o.getClass()) {
+            return false;
+        } else {
+            Ligne l = (Ligne) o;
+            return this.valeurs.equals(l.valeurs);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(this.valeurs);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Ligne: ");
+        for (Valeur v : this.valeurs) {
+            sb.append(v.getValeur()).append(" ");
+        }
+        return sb.toString();
+    }
 }
