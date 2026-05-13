@@ -89,3 +89,46 @@ Instruction commande() :
     <POINT_VIRGULE>
     { return instr; }
 }
+
+
+Instruction commandeCreate() :
+{ Token t; List<Colonne> cols = new ArrayList<Colonne>(); Colonne c; }
+{
+    <CREATE> t = <ID>
+    <PARENG> c = colonne() { cols.add(c); }
+    ( <VIRGULE> c = colonne() { cols.add(c); } )*
+    <PAREND>
+    { return new CreateTable(t.image, cols); }
+}
+
+Instruction commandeDrop() :
+{ Token t; }
+{ <DROP> t = <ID> { return new DropTable(t.image); } }
+
+Instruction commandeInsert() :
+{ Token t; List<String> values = new ArrayList<String>(); String val; }
+{
+    <INSERT> <INTO> t = <ID> <PARENG> val = value() {values.add(val);}
+    (<VIRGULE> val = value() { values.add(val); })*
+    <PAREND>
+    <VALUES> <PARENG> val = value() { values.add(val);}
+    (<VIRGULE> val = value() { values.add(val);})*
+    <PAREND>
+    {return new InsertInto(t.image, values);}
+}
+
+Instruction commandeSelect() :
+{ List<String> cols = new ArrayList<String>(); String col; String table; Condition cond = null; }
+{
+    <SELECT> ( <ETOILE> { cols.add("*"); } | col = <ID> { cols.add(col); } ( <VIRGULE> col = <ID> { cols.add(col); } )* )
+    <FROM> table = <ID>
+    [ <WHERE> cond = condition() ]
+    { return new Select(cols, table, cond); }
+}
+
+Instruction commandeDelete() :
+{ Token t; Condition cond = null; }
+{
+    <DELETE> <FROM> t = <ID> [ <WHERE> cond = condition() ]
+    { return new DeleteFrom(t.image, cond); }
+}
