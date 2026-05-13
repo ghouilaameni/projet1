@@ -215,4 +215,50 @@ public class Base{
     }
     return resultat;
 }
+
+/**
+ * permet de comparer l'égalité de deux bases de données en comparant leurs noms et leurs tables
+ * @return true si les noms sont égaux, false sinon
+ */
+
+ public boolean equals(Object o) {
+    if (!(o instanceof Base)) return false;
+    Base base = (Base) o;
+    if (!this.nom.equals(base.nom)) return false;
+    if (this.tables.size() != base.tables.size()) return false;
+    for (String idTable : this.tables.keySet()) {
+        if (!base.contientTable(idTable)) return false;
+        if (!this.getTable(idTable).equals(base.getTable(idTable))) return false;
+    }
+    return true;
+}
+/**
+ * la fonction hashCode de la classe Base génère un code de hachage basé sur le nom de la base et les tables qu'elle contient
+ * @return le code de hachage de la base de données
+ */
+
+@Override
+public int hashCode() {
+    int result = this.nom.hashCode();
+    for (String idTable : this.tables.keySet()) {
+        result = 31 * result + this.getTable(idTable).hashCode();
+    }
+    return result;
+}
+
+/**
+ * la fonction du toString de la classe Base affiche le nom de la base et les noms des tables qu'elle contient
+ * @return une chaîne de caractères représentant la base de données
+ */
+
+ @Override
+ public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Base: ").append(this.nom).append(" (");
+        for (String idTable : this.tables.keySet()) {
+            sb.append(idTable).append(", ");
+        }
+        sb.append(")");
+        return sb.toString();
+    }
 }
