@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
@@ -164,4 +165,54 @@ public class Base{
         }
         return result;
     }
+ 
+     /**
+     * Produit cartésien de plusieurs tables de la base de données. Les colonnes du résultat sont préfixées par le nom de la table d'origine
+     * @param tables la map qui contient les tables à croiser et leur alias
+     * @return une nouvelle table résultant du produit cartésien
+     * @throws IllegalArgumentException si le nombre de tables est inférieur à 1
+     */
+ public Table produitCartesien(Map<String, Table> tables) {
+    if (tables.size() < 1) {
+        throw new IllegalArgumentException("Le produit cartésien nécessite au moins une table.");
+    }
+
+    List<String> colonnesResultat = new ArrayList<>();
+    List<Colonne> colonnesSchema = new ArrayList<>();
+    for (Map.Entry<String, Table> entry : tables.entrySet()) {
+        String alias = entry.getKey();
+        for (Colonne col : entry.getValue().getSchema().getColonnes()) {
+            String idAlias = alias + "." + col.getIdColonne();
+            colonnesResultat.add(idAlias);
+            colonnesSchema.add(new Colonne(idAlias, col.getTypeColonne()));
+        }
+    }
+
+    Schema schemaResultat = new Schema(colonnesSchema);
+    Iterator<Table> it = tables.values().iterator();
+
+    List<List<Valeur>> lignesAccumulees = new ArrayList<>();
+    for (Ligne ligne : it.next().getLignes()) {
+        lignesAccumulees.add(new ArrayList<>(ligne.getValeurs()));
+    }
+
+    while (it.hasNext()) {
+        Table tableSuivante = it.next();
+        List<List<Valeur>> nouvellesLignes = new ArrayList<>();
+        for (List<Valeur> ligneAcc : lignesAccumulees) {
+            for (Ligne ligne : tableSuivante.getLignes()) {
+                List<Valeur> combinee = new ArrayList<>(ligneAcc);
+                combinee.addAll(ligne.getValeurs());
+                nouvellesLignes.add(combinee);
+            }
+        }
+        lignesAccumulees = nouvellesLignes;
+    }
+
+    Table resultat = new Table("produitCartesien", schemaResultat);
+    for (List<Valeur> valeurs : lignesAccumulees) {
+        resultat.inserer(colonnesResultat, valeurs);
+    }
+    return resultat;
+}
 }
