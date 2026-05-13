@@ -31,6 +31,7 @@ package modele {
         +supprimerTable(idTable : String) : void
         +inserer(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
         +supprimer(idTable : String, condition : Condition) : int
+        +produitCartesien(Map<String, Table>) : Table
         +filtrer(lignes : List<Ligne>, schema : Schema, condition : Condition) : List<Ligne>
         +projeter(lignes : List<Ligne>, schema : Schema, colonnes : List<String>) : List<Ligne>
         +afficher() : void
