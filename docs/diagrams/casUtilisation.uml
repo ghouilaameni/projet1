@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as User
+
+rectangle "SGBD" {
+    
+    usecase "Créer une table (Create)" as UC_Create
+    usecase "Supprimer une table (Drop)" as UC_DropTable
+    usecase "Lister les tables (Tables)" as UC_List
+    
+    usecase "Insérer des données (Insert)" as UC_Insert
+    usecase "Supprimer des lignes (Delete)" as UC_Delete
+    
+    usecase "Consulter les données (Select)" as UC_Select
+    usecase "Filtrer avec conditions (Where)" as UC_Where
+    usecase "Croiser les données (Join)" as UC_Join
+    
+    usecase "Démarrer le programme" as UC_Start
+    usecase "Restaurer la session" as UC_Load
+    usecase "Quitter le programme (Exit)" as UC_Exit
+    usecase "Sauvegarder l'état" as UC_Save
+
+    User --> UC_Create
+    User --> UC_DropTable
+    User --> UC_List
+    
+    User --> UC_Insert
+    User --> UC_Delete
+    User --> UC_Select
+    
+    User --> UC_Start
+    User --> UC_Exit
+
+
+    UC_Where .u.> UC_Select : <<extend>>
+    UC_Join .u.> UC_Select : <<extend>>
+    
+    UC_Where .u.> UC_Delete : <<extend>>
+    
+    UC_Start ..> UC_Load : <<include>>
+    UC_Exit ..> UC_Save : <<include>>
+
+}
+
+note right of UC_Insert
+    La gestion de l'auto-incrémentation est gérée
+    par le système lors de l'insertion.
+end note
+
+@enduml

@@ -30,20 +30,15 @@ package "Diagramme de Modélisation" {
     }
 }
 
-' --- RELATIONS STRUCTURELLES (Compositions) ---
-' On remplace les Map et les List par des flèches avec cardinalités
 Base "1" *-- "0..*" Table : contient >
 Table "1" *-- "1" Schema : possède >
 Table "1" *-- "0..*" Ligne : stocke >
 Schema "1" *-- "1..*" Colonne : définit >
 Ligne "1" *-- "1..*" Valeur : contient >
 
-' --- TYPAGE ---
 Colonne "0..*" -up-> "1" TypeColonne : est de type >
 Valeur "0..*" -up-> "1" TypeColonne : respecte le type >
 
-' --- RELATIONS SÉMANTIQUES (Le filtre) ---
-' On remplace l'arbre composite par l'intention métier
 Condition "0..*" --> "1" Colonne : s'applique sur >
 Condition "0..*" --> "1" Valeur : se compare à >
 
