@@ -23,6 +23,7 @@ public class Table{
     private Schema schema;
     private List<Ligne> lignes;
     private Map<String, Integer> compteursSerial; // Relie chaque colonne de type SERIAL à son compteur actuel
+    private static final int MIN_LONGUEUR_TO_STRING = 15;
 
     /**
      * Crée une table avec un identifiant et un schéma donnés.
@@ -191,4 +192,31 @@ public class Table{
         return this.idTable;
     }
 
+    private String formatString(String s) {
+        return s + " ".repeat(Math.max(0, Table.MIN_LONGUEUR_TO_STRING - s.length()));
+    }
+
+    @Override
+    public String toString(){
+        StringBuilder sb = new StringBuilder();
+        StringBuilder separateur = new StringBuilder();
+        sb.append("> Table: ").append(this.idTable).append("\n");
+        sb.append("| ");
+        separateur.append("| ");
+        for (Colonne col : this.schema.getColonnes()) {
+            sb.append(" ").append(this.formatString(col.toString())).append(" |");
+            separateur.append("-".repeat(Table.MIN_LONGUEUR_TO_STRING+1)).append(" |");
+        }
+        sb.append("\n").append(separateur).append("\n");
+
+        for (Ligne ligne : this.lignes) {
+            sb.append("| ");
+            for (int i = 0; i < ligne.getValeurs().size(); i++) {
+                Valeur val = ligne.getValeur(i);
+                sb.append(" ").append(this.formatString(val.toString())).append(" |");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
 }

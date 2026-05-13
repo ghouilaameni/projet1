@@ -35,6 +35,14 @@ import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.Ligne;
 import pi_doo.sgbd.modele.Valeur;
+import pi_doo.sgbd.condition.Condition;
+import pi_doo.sgbd.condition.ConditionComparaison;
+import pi_doo.sgbd.condition.ConditionLogique;
+import pi_doo.sgbd.condition.ConditionVrai;
+import pi_doo.sgbd.condition.OperateurComparaison;
+import pi_doo.sgbd.condition.OperateurLogique;
+import pi_doo.sgbd.condition.OperandeColonne;
+import pi_doo.sgbd.condition.OperandeValeur;
 
 public class Interpreter {
     private Base base;
@@ -162,22 +170,30 @@ List<String> listeNomColonnes() :
     {return noms;}
 }
 
+Valeur valeur() :
+{
+    Token t;
+}
+{
+    (
+        t=<NUMBER> {return new Valeur(TypeColonne.INT, Integer.parseInt(t.image));}
+        | t=<STRING> {return new Valeur(TypeColonne.VARCHAR, t.image.substring(1, t.image.length() - 1));}
+    )
+}
+
 List<Valeur> listeValeurs() :
 {
     Token t;
     List<Valeur> valeurs = new ArrayList<>();
+    Valeur val;
 }
 {
     (
-        t=<NUMBER> {valeurs.add(new Valeur(TypeColonne.INT, Integer.parseInt(t.image)));}
-        | t=<STRING> {valeurs.add(new Valeur(TypeColonne.VARCHAR, t.image.substring(1, t.image.length() - 1)));}
+        val=valeur() {valeurs.add(val);}
     )
     (
         <VIRGULE> 
-        (
-            t=<NUMBER> {valeurs.add(new Valeur(TypeColonne.INT, Integer.parseInt(t.image)));}
-            | t=<STRING> {valeurs.add(new Valeur(TypeColonne.VARCHAR, t.image.substring(1, t.image.length() - 1)));}
-        )
+        val=valeur() {valeurs.add(val);}
     )*
     {return valeurs;}
 }
@@ -202,7 +218,7 @@ void commande() :
             | commandeInsert()
             /*| commandeSelect()*/
             | commandeDrop()
-            /*| commandeDelete()*/
+            | commandeDelete()
             | commandeTables()
             | commandeExit()
         ) <POINT_VIRGULE> <FIN_LIGNE>
@@ -237,6 +253,75 @@ void commandeInsert() :
         this.base.inserer(tableName.image, listeColonnes, listeValeurs);
         System.out.println(String.format("> 1 ligne insérée dans %s", tableName.image));
     }
+}
+
+OperateurLogique operateurLogique() :
+{
+    Token t;
+}
+{
+    (
+        t=<AND> {return OperateurLogique.ET;}
+        | t=<OR> {return OperateurLogique.OU;}
+    )
+}
+
+OperateurComparaison operateurComparaison() :
+{
+    Token t;
+}
+{
+    (
+        t=<EQUAL> {return OperateurComparaison.EGAL;}
+        | t=<PG> {return OperateurComparaison.SUPERIEUR;}
+        | t=<PP> {return OperateurComparaison.INFERIEUR;}
+    )
+}
+
+Condition conditionSimple() :
+{
+    Token nomColonne, nomColonne2;
+    Valeur val;
+    OperateurComparaison operateur;
+    OperandeColonne operandeColonne;
+}
+{
+    nomColonne=<ID> {operandeColonne = new OperandeColonne(nomColonne.image);} operateur=operateurComparaison() (
+        val=valeur() {return new ConditionComparaison(operandeColonne, operateur, new OperandeValeur(val));}
+        | nomColonne2=<ID> {return new ConditionComparaison(operandeColonne, operateur, new OperandeColonne(nomColonne2.image));}
+    )
+}
+
+Condition expressionLogique() :
+{
+    Condition gauche;
+    Condition droite;
+    OperateurLogique operateur;
+}
+{
+    gauche=conditionSimple()
+    (
+        operateur=operateurLogique() droite=conditionSimple() {gauche = new ConditionLogique(gauche, operateur, droite);}
+    )*
+    {return gauche;}
+}
+
+void commandeDelete() :
+{
+    Token tWhere, tableName;
+    Condition condition = null;
+}
+{
+    <DELETE> tableName=<ID> (<WHERE> condition=expressionLogique())? {
+        if (condition == null) {
+            condition = new ConditionVrai();
+        }
+        System.out.println(this.base.getTable(tableName.image));
+        int nbLignes = this.base.supprimer(tableName.image, condition);
+        System.out.println(String.format("> %d ligne(s) supprimée(s) de %s", nbLignes, tableName.image));
+        System.out.println(this.base.getTable(tableName.image));
+    }
+    
 }
 
 void commandeDrop() :

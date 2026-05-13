@@ -60,6 +60,6 @@ public class Colonne {
 
     @Override
     public String toString() {
-        return String.format("Colonne: %s Type: %s", this.idColonne, this.typeColonne);
+        return this.idColonne;
     }
 }

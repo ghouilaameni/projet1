@@ -121,11 +121,11 @@ public class Base{
      * @param condition la condition pour sélectionner les lignes à supprimer
      * @throws TableInexistanteException si la table n'existe pas dans la base de données
      */
-    public void supprimer(String idTable, Condition condition) {
+    public int supprimer(String idTable, Condition condition) {
         if (!this.contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
-        this.getTable(idTable).supprimer(condition);
+        return this.getTable(idTable).supprimer(condition);
     }
 
     /**

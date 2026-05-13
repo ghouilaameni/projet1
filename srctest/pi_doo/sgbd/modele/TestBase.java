@@ -272,4 +272,6 @@ public class TestBase {
             assertThat(ligne.getValeur(1).getType(), equalTo(TypeColonne.SERIAL));
         }
     }
+
+    // Test base.supprimer
 }

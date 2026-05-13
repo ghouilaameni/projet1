@@ -79,6 +79,6 @@ public class Valeur {
 
     @Override
     public String toString() {
-        return String.format("Valeur: %s Type: %s", this.valeur, this.type);
+        return this.valeur.toString();
     }
 }
