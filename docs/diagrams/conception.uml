@@ -57,7 +57,7 @@ package modele {
     }
 
     class Schema {
-        -colonnes : List<Colonne>
+        -colonnes : LinkedHashMap<String, Colonnes>
 
         +Schema(colonnes : List<Colonne>)
         +getIndexColonne(idColonne : String) : int

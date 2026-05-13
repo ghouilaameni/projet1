@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
@@ -163,5 +164,101 @@ public class Base{
             result.add(new Ligne(valeursProjetees));
         }
         return result;
+    }
+ 
+     /**
+     * Produit cartésien de plusieurs tables de la base de données. Les colonnes du résultat sont préfixées par le nom de la table d'origine
+     * @param tables la map qui contient les tables à croiser et leur alias
+     * @return une nouvelle table résultant du produit cartésien
+     * @throws IllegalArgumentException si le nombre de tables est inférieur à 1
+     */
+ public Table produitCartesien(Map<String, Table> tables) {
+    if (tables.size() < 1) {
+        throw new IllegalArgumentException("Le produit cartésien nécessite au moins une table.");
+    }
+
+    List<String> colonnesResultat = new ArrayList<>();
+    List<Colonne> colonnesSchema = new ArrayList<>();
+    for (Map.Entry<String, Table> entry : tables.entrySet()) {
+        String alias = entry.getKey();
+        for (Colonne col : entry.getValue().getSchema().getColonnes()) {
+            String idAlias = alias + "." + col.getIdColonne();
+            colonnesResultat.add(idAlias);
+            colonnesSchema.add(new Colonne(idAlias, col.getTypeColonne()));
+        }
+    }
+
+    Schema schemaResultat = new Schema(colonnesSchema);
+    Iterator<Table> it = tables.values().iterator();
+
+    List<List<Valeur>> lignesAccumulees = new ArrayList<>();
+    for (Ligne ligne : it.next().getLignes()) {
+        lignesAccumulees.add(new ArrayList<>(ligne.getValeurs()));
+    }
+
+    while (it.hasNext()) {
+        Table tableSuivante = it.next();
+        List<List<Valeur>> nouvellesLignes = new ArrayList<>();
+        for (List<Valeur> ligneAcc : lignesAccumulees) {
+            for (Ligne ligne : tableSuivante.getLignes()) {
+                List<Valeur> combinee = new ArrayList<>(ligneAcc);
+                combinee.addAll(ligne.getValeurs());
+                nouvellesLignes.add(combinee);
+            }
+        }
+        lignesAccumulees = nouvellesLignes;
+    }
+
+    Table resultat = new Table("produitCartesien", schemaResultat);
+    for (List<Valeur> valeurs : lignesAccumulees) {
+        resultat.inserer(colonnesResultat, valeurs);
+    }
+    return resultat;
+}
+
+/**
+ * permet de comparer l'égalité de deux bases de données en comparant leurs noms et leurs tables
+ * @return true si les noms sont égaux, false sinon
+ */
+
+ public boolean equals(Object o) {
+    if (!(o instanceof Base)) return false;
+    Base base = (Base) o;
+    if (!this.nom.equals(base.nom)) return false;
+    if (this.tables.size() != base.tables.size()) return false;
+    for (String idTable : this.tables.keySet()) {
+        if (!base.contientTable(idTable)) return false;
+        if (!this.getTable(idTable).equals(base.getTable(idTable))) return false;
+    }
+    return true;
+}
+/**
+ * la fonction hashCode de la classe Base génère un code de hachage basé sur le nom de la base et les tables qu'elle contient
+ * @return le code de hachage de la base de données
+ */
+
+@Override
+public int hashCode() {
+    int result = this.nom.hashCode();
+    for (String idTable : this.tables.keySet()) {
+        result = 31 * result + this.getTable(idTable).hashCode();
+    }
+    return result;
+}
+
+/**
+ * la fonction du toString de la classe Base affiche le nom de la base et les noms des tables qu'elle contient
+ * @return une chaîne de caractères représentant la base de données
+ */
+
+ @Override
+ public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Base: ").append(this.nom).append(" (");
+        for (String idTable : this.tables.keySet()) {
+            sb.append(idTable).append(", ");
+        }
+        sb.append(")");
+        return sb.toString();
     }
 }

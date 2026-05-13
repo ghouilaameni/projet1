@@ -1,0 +1,45 @@
+@startuml
+package "Diagramme de Modélisation" {
+    
+    class Base
+    
+    class Table {
+        - nom : Texte
+    }
+    
+    class Schema
+    
+    class Colonne {
+        - nom : Texte
+    }
+    
+    class Ligne
+    
+    class Valeur {
+        - donneeBrute : Element
+    }
+    
+    enum TypeColonne {
+        VARCHAR
+        INT
+        SERIAL
+    }
+    
+    class Condition {
+        - operateur : Texte
+    }
+}
+
+Base "1" *-- "0..*" Table : contient >
+Table "1" *-- "1" Schema : possède >
+Table "1" *-- "0..*" Ligne : stocke >
+Schema "1" *-- "1..*" Colonne : définit >
+Ligne "1" *-- "1..*" Valeur : contient >
+
+Colonne "0..*" -up-> "1" TypeColonne : est de type >
+Valeur "0..*" -up-> "1" TypeColonne : respecte le type >
+
+Condition "0..*" --> "1" Colonne : s'applique sur >
+Condition "0..*" --> "1" Valeur : se compare à >
+
+@enduml
