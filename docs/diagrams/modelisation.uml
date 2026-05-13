@@ -1,0 +1,178 @@
+@startuml
+
+modele.Base *-- "*" modele.Table
+modele.Table *-- "*" modele.Ligne
+modele.Table *-- "1" modele.Schema
+modele.Schema *-- "*" modele.Colonne
+modele.Ligne *-- "*" modele.Valeur
+
+modele.Valeur --> modele.TypeColonne
+modele.Colonne --> modele.TypeColonne
+
+modele.Base --> modele.Ligne
+
+condition.Condition --> modele.Ligne
+condition.Operande --> modele.Ligne
+condition.ConditionComparaison --> condition.Operande
+condition.ConditionComparaison --> condition.OperateurComparaison
+condition.ConditionLogique --> condition.Condition
+condition.ConditionLogique --> condition.OperateurLogique
+
+package modele {
+    class Base {
+        -tables : Map<String, Table>
+
+        +Base()
+        +getTable(idTable : String) : Table
+        +getTables() : List<Table>
+        +listerTables() : List<String>
+        +contientTable(idTable : String) : boolean
+        +creerTable(idTable : String, schema : Schema) : Table
+        +supprimerTable(idTable : String) : void
+        +inserer(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
+        +supprimer(idTable : String, condition : Condition) : int
+        +produitCartesien(Map<String, Table>) : Table
+        +filtrer(lignes : List<Ligne>, schema : Schema, condition : Condition) : List<Ligne>
+        +projeter(lignes : List<Ligne>, schema : Schema, colonnes : List<String>) : List<Ligne>
+        +afficher() : void
+    }
+
+    class Table {
+        -idTable : String
+        -schema : Schema
+        -lignes : List<Ligne>
+        -compteursSerial : Map<String, Integer>
+
+        +Table(idTable : String, schema : Schema)
+        -verifierColonnesInsertion(colonnes : List<String>) : boolean
+        -ligneValide(ligne : Ligne) : boolean
+        +inserer(colonnes : List<String>, valeurs : List<Valeur>) : void
+        -genererIndexSerial(idColonne : String) : Valeur
+        -genererLigne(colonnes : List<String>, valeurs : List<Valeur>) : Ligne
+        +supprimer(condition : Condition) : int
+        +getSchema() : Schema
+        +getLignes() : List<Ligne>
+        +afficher() : void
+        +getIdTable() : String
+    }
+
+    class Schema {
+        -colonnes : List<Colonne>
+
+        +Schema(colonnes : List<Colonne>)
+        +getIndexColonne(idColonne : String) : int
+        +contientColonne(idColonne : String) : boolean
+        +getColonne(idColonne : String) : Colonne
+        +getColonnes() : List<Colonne>
+        +valeurValide(idColonne : String, valeur : Valeur) : boolean
+    }
+
+    class Colonne {
+        -idColonne : String
+        -typeColonne : TypeColonne
+
+        +Colonne(idColonne : String, type : TypeColonne)
+        +getIdColonne() : String
+        +getTypeColonne() : TypeColonne
+        +afficher() : void
+    }
+
+    class Ligne {
+        -valeurs : List<Valeur>
+
+        +Ligne(valeurs : List<Valeur>)
+        +getValeur(index : int) : Valeur
+        +getValeurs() : List<Valeur>
+        +afficher() : void
+    }
+
+    class Valeur {
+        -type : TypeColonne
+        -valeur : Object
+
+        +Valeur(type : TypeColonne, valeur : Object)
+        +getValeur() : Object
+        +getInt() : int
+        +getString() : String
+        +getTypeColonne() : TypeColonne
+    }
+
+    enum TypeColonne{
+        VARCHAR
+        INT
+        SERIAL
+    }
+}
+
+package condition {
+    interface Condition {
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
+    }
+
+    class ConditionLogique implements Condition {
+        -gauche : Condition
+        -droite : Condition
+        -operateur : OperateurLogique
+
+        +ConditionLogique(gauche : Condition, droite : Condition, operateur : OperateurLogique)
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
+    }
+
+    class ConditionComparaison implements Condition {
+        -gauche : Operande
+        -droite : Operande
+        -operateur : OperateurComparaison
+
+        +ConditionComparaison(gauche : Operande, droite : Operande, operateur : OperateurComparaison)
+        +evaluer(ligne : Ligne, schema : Schema) : boolean
+        -comparer(a : Valeur, b : Valeur) : boolean
+}
+
+    enum OperateurLogique {
+        ET
+        OU
+    }
+
+    enum OperateurComparaison {
+        EGAL
+        SUPERIEUR
+        INFERIEUR
+    }
+
+    interface Operande {
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
+    }
+
+    class OperandeColonne implements Operande {
+        -idColonne : String
+
+        +OperandeColonne(idColonne : String)
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
+    }
+
+    class OperandeValeur implements Operande {
+        -valeur : Valeur
+
+        +OperandeValeur(valeur : Valeur)
+        +evaluer(ligne : Ligne, schema : Schema) : Valeur
+    }
+}
+
+package exception {
+    class SGBDException extends Exception {}
+    class ModeleException extends SGBDException {}
+    class TableException extends ModeleException {}
+    class TableInexistanteException extends TableException {}
+    class TableDejaExistanteException extends TableException {}
+    class ColonneInexistanteException extends TableException {}
+    class ColonneDejaExistanteException extends TableException {}
+    class LigneException extends ModeleException {}
+    class InsertionException extends LigneException {}
+    class NombreValeursInvalideException extends InsertionException {}
+    class ValeurInvalideException extends LigneException {}
+    class TypeIncompatibleException extends LigneException {}
+    class IndexHorsLimitesException extends LigneException {}
+    class ConditionInvalideException extends ModeleException {}
+}
+
+@enduml

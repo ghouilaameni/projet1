@@ -9,11 +9,15 @@ JUNIT_JAR=/usr/share/java/junit4.jar
 HAMCREST_JAR=/usr/share/java/hamcrest-all.jar
 
 MAIN=main
+FILE_JJ=./src/pi_doo/interpreteur/Interpreteur.jj
 TEST_FILE=pi_doo.sgbd.AllTestsSGBD
 SOURCES=$(shell find $(SRC_DIR) -name "*.java")
 SOURCES_TESTS=$(shell find $(SRC_TEST_DIR) -name "*.java")
 
 all: run
+
+interpreteur: compile
+	javacc $(FILE_JJ)
 
 compile: clean
 	mkdir -p $(BIN_DIR)

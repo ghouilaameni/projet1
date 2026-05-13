@@ -42,4 +42,19 @@ public class Colonne {
     public void afficher() {
         System.out.println(String.format("Colonne: %s Type: %s", this.idColonne, this.typeColonne));
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || this.getClass() != o.getClass()) {
+            return false;
+        } else {
+            Colonne c = (Colonne) o;
+            return this.idColonne.equals(c.idColonne);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(this.idColonne, this.typeColonne);
+    }
 }

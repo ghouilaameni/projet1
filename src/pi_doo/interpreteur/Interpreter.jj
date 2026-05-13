@@ -1,0 +1,134 @@
+options {
+ LOOKAHEAD = 1;
+  CHOICE_AMBIGUITY_CHECK = 1;
+  OTHER_AMBIGUITY_CHECK = 1;
+  STATIC = false;
+  DEBUG_PARSER = false;
+  DEBUG_LOOKAHEAD = false;
+  DEBUG_TOKEN_MANAGER = false;
+  ERROR_REPORTING = true;
+  JAVA_UNICODE_ESCAPE = false;
+  UNICODE_INPUT = false;
+  IGNORE_CASE = false;
+  USER_TOKEN_MANAGER = false;
+  USER_CHAR_STREAM = false;
+  BUILD_PARSER = true;
+  BUILD_TOKEN_MANAGER = true;
+  SANITY_CHECK = true;
+  FORCE_LA_CHECK = true;
+}
+
+PARSER_BEGIN(Interpreter)
+
+package pi_doo.interpreter;
+
+import java.util.Scanner;
+
+public class Interpreter {
+    public static void main(String[] args) {
+        for (int i=0; i < args.length ; i++) {
+            System.out.println(args[i]);
+        }
+    }
+}
+
+PARSER_END(Interpreter)
+
+SKIP : {
+    " "
+    | "\t"
+    | "\n"
+    | "\r"
+}
+
+TOKEN : {
+    <SELECT: "SELECT">
+    | <FROM: "FROM">
+    | <WHERE: "WHERE">
+    | <AS: "AS">
+    | <INSERT: "INSERT INTO">
+    | <VALUES: "VALUES">
+    | <DELETE: "DELETE FROM">
+    | <CREATE: "CREATE TABLE">
+    | <DROP: "DROP TABLE">
+    | <TABLES: "TABLES">
+    | <EXIT: "EXIT">
+    | <QUIT: "QUIT">
+    | <INT: "INT">
+    | <SERIAL: "SERIAL">
+    | <VARCHAR: "VARCHAR">
+    | <AND: "AND">
+    | <OR: "OR">
+    | <POINT_VIRGULE: ";">
+    | <VIRGULE: ",">
+    | <ETOILE: "*">
+    | <PARENG: "(">
+    | <PAREND: ")">
+    | <EQUAL: "=">
+    | <PG: ">">
+    | <PP: "<">
+    | <NUMBER: (["0"-"9"])+>
+    | <STRING: "\"" (~["\""])* "\"">
+    | <ID: ["a"-"z","A"-"Z"] (["a"-"z","A"-"Z","0"-"9","_"])*>
+}
+
+Instruction commande() :
+{
+    Instruction instr = null;
+}
+{
+    (
+        instr = commandeCreate()
+      | instr = commandeInsert()
+      | instr = commandeSelect()
+      | instr = commandeDrop()
+      | instr = commandeDelete()
+      | instr = commandeTables()
+      | instr = commandeExit()
+    )
+    <POINT_VIRGULE>
+    { return instr; }
+}
+
+
+Instruction commandeCreate() :
+{ Token t; List<Colonne> cols = new ArrayList<Colonne>(); Colonne c; }
+{
+    <CREATE> t = <ID>
+    <PARENG> c = colonne() { cols.add(c); }
+    ( <VIRGULE> c = colonne() { cols.add(c); } )*
+    <PAREND>
+    { return new CreateTable(t.image, cols); }
+}
+
+Instruction commandeDrop() :
+{ Token t; }
+{ <DROP> t = <ID> { return new DropTable(t.image); } }
+
+Instruction commandeInsert() :
+{ Token t; List<String> values = new ArrayList<String>(); String val; }
+{
+    <INSERT> <INTO> t = <ID> <PARENG> val = value() {values.add(val);}
+    (<VIRGULE> val = value() { values.add(val); })*
+    <PAREND>
+    <VALUES> <PARENG> val = value() { values.add(val);}
+    (<VIRGULE> val = value() { values.add(val);})*
+    <PAREND>
+    {return new InsertInto(t.image, values);}
+}
+
+Instruction commandeSelect() :
+{ List<String> cols = new ArrayList<String>(); String col; String table; Condition cond = null; }
+{
+    <SELECT> ( <ETOILE> { cols.add("*"); } | col = <ID> { cols.add(col); } ( <VIRGULE> col = <ID> { cols.add(col); } )* )
+    <FROM> table = <ID>
+    [ <WHERE> cond = condition() ]
+    { return new Select(cols, table, cond); }
+}
+
+Instruction commandeDelete() :
+{ Token t; Condition cond = null; }
+{
+    <DELETE> <FROM> t = <ID> [ <WHERE> cond = condition() ]
+    { return new DeleteFrom(t.image, cond); }
+}
