@@ -5,11 +5,13 @@ import java.util.Collections;
 import java.util.ArrayList;
 
 import pi_doo.sgbd.exception.ColonneInexistanteException;
+import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 
 /**
  * Représente le schéma d'une table, définissant les colonnes et leurs types
  */
 public class Schema {
+    //TODO Changer en Collection et faire des Set
     private List<Colonne> colonnes;
 
     /**
@@ -18,7 +20,13 @@ public class Schema {
      * @param colonnes la liste des colonnes du schéma
      */
     public Schema(List<Colonne> colonnes) {
-        this.colonnes = colonnes;
+        this.colonnes = new ArrayList<>();
+        for (Colonne col : colonnes) {
+            if (this.colonnes.contains(col)) {
+                throw new ColonneDejaExistanteException(String.format("La colonne %s existe déjà dans le schéma", col.getIdColonne()));
+            }
+            this.colonnes.add(col);
+        }
     }
 
     /**

@@ -20,7 +20,17 @@ options {
 
 PARSER_BEGIN(Interpreter)
 
-public class Interpreter {}
+package pi_doo.interpreter;
+
+import java.util.Scanner;
+
+public class Interpreter {
+    public static void main(String[] args) {
+        for (int i=0; i < args.length ; i++) {
+            System.out.println(args[i]);
+        }
+    }
+}
 
 PARSER_END(Interpreter)
 

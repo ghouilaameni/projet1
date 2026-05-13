@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import pi_doo.sgbd.exception.ColonneInexistanteException;
+import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 
 public class TestSchema {
     private static List<Colonne> listColonnes;
@@ -74,5 +75,13 @@ public class TestSchema {
         assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.VARCHAR, "Test")), is(true));
         assertThat(this.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.VARCHAR, "Test")), is(false));
         assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.SERIAL, 1)), is(false));
+    }
+
+    @Test(expected=ColonneDejaExistanteException.class)
+    public void testSchemaValeurValideColonneDejaExistante() {
+        new Schema(Arrays.asList(
+                new Colonne("ColonneTest", TypeColonne.SERIAL),
+                new Colonne("ColonneTest", TypeColonne.VARCHAR)
+        ));
     }
 }
