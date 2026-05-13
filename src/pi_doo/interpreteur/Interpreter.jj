@@ -18,11 +18,11 @@ options {
   FORCE_LA_CHECK = true;
 }
 
-PARSER_BEGIN(AnalyseurSyntaxique)
+PARSER_BEGIN(Interpreter)
 
-public class AnalyseurSyntaxique {}
+public class Interpreter {}
 
-PARSER_END(AnalyseurSyntaxique)
+PARSER_END(Interpreter)
 
 SKIP : {
     " "
@@ -32,34 +32,34 @@ SKIP : {
 }
 
 TOKEN : {
-    < SELECT: "SELECT" >
-    | < FROM: "FROM" >
-    | < WHERE: "WHERE" >
-    | < AS: "AS" >
-    | < INSERT: "INSERT INTO" >
-    | < VALUES: "VALUES" >
-    | < DELETE: "DELETE FROM" >
-    | < CREATE: "CREATE TABLE" >
-    | < DROP: "DROP TABLE" >
-    | < TABLES: "TABLES" >
-    | < EXIT: "EXIT" >
-    | < QUIT: "QUIT" >
-    | < INT: "INT" >
-    | < SERIAL: "SERIAL" >
-    | < VARCHAR: "VARCHAR" >
-    | < AND: "AND" >
-    | < OR: "OR" >
-    | < POINT_VIRGULE: ";" >
-    | < VIRGULE: "," >
-    | < ETOILE: "*" >
-    | < PARENG: "(" >
-    | < PAREND: ")" >
-    | < EQUAL: "=" >
-    | < PG: ">" >
-    | < PP: "<" >
-    | < NUMBER: (["0"-"9"])+ >
-    | < STRING: "\"" (~["\""])* "\"" >
-    | < ID: ["a"-"z","A"-"Z"] (["a"-"z","A"-"Z","0"-"9","_"])* >
+    <SELECT: "SELECT">
+    | <FROM: "FROM">
+    | <WHERE: "WHERE">
+    | <AS: "AS">
+    | <INSERT: "INSERT INTO">
+    | <VALUES: "VALUES">
+    | <DELETE: "DELETE FROM">
+    | <CREATE: "CREATE TABLE">
+    | <DROP: "DROP TABLE">
+    | <TABLES: "TABLES">
+    | <EXIT: "EXIT">
+    | <QUIT: "QUIT">
+    | <INT: "INT">
+    | <SERIAL: "SERIAL">
+    | <VARCHAR: "VARCHAR">
+    | <AND: "AND">
+    | <OR: "OR">
+    | <POINT_VIRGULE: ";">
+    | <VIRGULE: ",">
+    | <ETOILE: "*">
+    | <PARENG: "(">
+    | <PAREND: ")">
+    | <EQUAL: "=">
+    | <PG: ">">
+    | <PP: "<">
+    | <NUMBER: (["0"-"9"])+>
+    | <STRING: "\"" (~["\""])* "\"">
+    | <ID: ["a"-"z","A"-"Z"] (["a"-"z","A"-"Z","0"-"9","_"])*>
 }
 
 Instruction commande() :
