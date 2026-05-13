@@ -45,8 +45,8 @@ rectangle "SGBD" {
 }
 
 note right of UC_Insert
-    La gestion de l'auto-incrémentation est gérée
-    par le système lors de l'insertion.
+    La gestion de l'auto-incrémentation 
+    est gérée par le système.
 end note
 
 @enduml
