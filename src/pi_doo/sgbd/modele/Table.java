@@ -18,7 +18,7 @@ import pi_doo.sgbd.exception.InsertionException;
  * et d'une collection de lignes respectant ce schéma.
  * Gère l'insertion, la suppression et la validation des données.
  */
-class Table{
+public class Table{
     private String idTable;
     private Schema schema;
     private List<Ligne> lignes;

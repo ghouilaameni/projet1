@@ -1,5 +1,6 @@
 *.class
 classes/
+src/pi_doo/interpreteur/*.java
 
 doc/
 *.DS_Store

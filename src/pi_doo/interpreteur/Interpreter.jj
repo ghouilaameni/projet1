@@ -20,15 +20,57 @@ options {
 
 PARSER_BEGIN(Interpreter)
 
-package pi_doo.interpreter;
+package pi_doo.interpreteur;
 
-import java.util.Scanner;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import pi_doo.sgbd.modele.Base;
+import pi_doo.sgbd.modele.Colonne;
+import pi_doo.sgbd.modele.TypeColonne;
+import pi_doo.sgbd.modele.Table;
+import pi_doo.sgbd.modele.Schema;
+import pi_doo.sgbd.modele.Ligne;
+import pi_doo.sgbd.modele.Valeur;
 
 public class Interpreter {
+    private Base base;
+
+    private static void affichageDebut(){
+        System.out.println("RESULTATS D'EXECUTION :");
+        System.out.println("-----------------------");
+        System.out.println("Student Gotham Bat Database v19.39 - Connecté à mabase");
+        System.out.println("Tapez vos commandes SQL terminées par ';' (ou 'exit;' pour quitter)");
+    }
+
     public static void main(String[] args) {
-        for (int i=0; i < args.length ; i++) {
-            System.out.println(args[i]);
+        if (args.length > 1) {
+            throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter <fichier> || make run FILE=<fichier>");
         }
+        Interpreter.affichageDebut();
+        // TODO tout passer par l'entrée standard pour pouvoir faire du pipe et des redirections
+        if (args.length == 0) {
+            System.out.println("Aucun fichier fourni, utilisation de l'entrée standard. Tapez vos commandes SQL suivies d'un point-virgule (;).");
+            System.out.println("Pour quitter, tapez 'EXIT;'.");
+        } else if (args.length == 1) {
+            try {
+                FileInputStream fis = new FileInputStream(args[0]);
+                Interpreter parser = new Interpreter(fis, new Base("mabase"));
+                parser.Start();
+            } catch (FileNotFoundException e) {
+                throw new InterpreteurException("Fichier non trouvé: " + args[0]);
+            } catch (ParseException e) {
+                throw new InterpreteurException("Erreur de syntaxe: " + e.getMessage());
+            }
+        }
+    }
+
+    public Interpreter(FileInputStream fis, Base base) {
+        this(fis);
+        this.base = base;
     }
 }
 
@@ -37,7 +79,6 @@ PARSER_END(Interpreter)
 SKIP : {
     " "
     | "\t"
-    | "\n"
     | "\r"
 }
 
@@ -53,7 +94,6 @@ TOKEN : {
     | <DROP: "DROP TABLE">
     | <TABLES: "TABLES">
     | <EXIT: "EXIT">
-    | <QUIT: "QUIT">
     | <INT: "INT">
     | <SERIAL: "SERIAL">
     | <VARCHAR: "VARCHAR">
@@ -69,23 +109,170 @@ TOKEN : {
     | <PP: "<">
     | <NUMBER: (["0"-"9"])+>
     | <STRING: "\"" (~["\""])* "\"">
-    | <ID: ["a"-"z","A"-"Z"] (["a"-"z","A"-"Z","0"-"9","_"])*>
+    | <ID: ["a"-"z","A"-"Z","0"-"9","_"] (["a"-"z","A"-"Z","0"-"9","_"])*>
+    | <COMMENT: "--" (~["\n"])*>
+    | <FIN_LIGNE: "\n">
 }
 
-Instruction commande() :
+TypeColonne typeColonne() :
+{}
 {
-    Instruction instr = null;
+    (
+        <INT> { return TypeColonne.INT; }
+        | <SERIAL> { return TypeColonne.SERIAL; }
+        | <VARCHAR> { return TypeColonne.VARCHAR; }
+    )
+}
+
+Colonne colonne() :
+{
+    Token nom;
+    TypeColonne type;
+}
+{
+    nom=<ID> type=typeColonne()
+    {
+        return new Colonne(nom.image, type);
+    }
+}
+
+List<Colonne> listeColonnes() :
+{
+    List<Colonne> colonnes = new ArrayList<>();
+    Colonne col;
+}
+{
+    col=colonne() {colonnes.add(col);}
+    (
+        <VIRGULE> col = colonne() {colonnes.add(col);}
+    )*
+    {return colonnes;}
+}
+
+List<String> listeNomColonnes() :
+{
+    Token t;
+    List<String> noms = new ArrayList<>();
+}
+{
+    t=<ID> {noms.add(t.image);}
+    (
+        <VIRGULE> t=<ID> {noms.add(t.image);}
+    )*
+    {return noms;}
+}
+
+List<Valeur> listeValeurs() :
+{
+    Token t;
+    List<Valeur> valeurs = new ArrayList<>();
 }
 {
     (
-        instr = commandeCreate()
-      | instr = commandeInsert()
-      | instr = commandeSelect()
-      | instr = commandeDrop()
-      | instr = commandeDelete()
-      | instr = commandeTables()
-      | instr = commandeExit()
+        t=<NUMBER> {valeurs.add(new Valeur(TypeColonne.INT, Integer.parseInt(t.image)));}
+        | t=<STRING> {valeurs.add(new Valeur(TypeColonne.VARCHAR, t.image.substring(1, t.image.length() - 1)));}
     )
-    <POINT_VIRGULE>
-    { return instr; }
+    (
+        <VIRGULE> 
+        (
+            t=<NUMBER> {valeurs.add(new Valeur(TypeColonne.INT, Integer.parseInt(t.image)));}
+            | t=<STRING> {valeurs.add(new Valeur(TypeColonne.VARCHAR, t.image.substring(1, t.image.length() - 1)));}
+        )
+    )*
+    {return valeurs;}
+}
+
+void Start() :
+{}
+{
+    (commande())*
+    <EOF>
+}
+
+void commande() :
+{}
+{
+    (
+        <COMMENT> <FIN_LIGNE>
+        | <FIN_LIGNE>
+    )
+    | (
+        (
+            commandeCreate()
+            | commandeInsert()
+            /*| commandeSelect()*/
+            | commandeDrop()
+            /*| commandeDelete()*/
+            | commandeTables()
+            | commandeExit()
+        ) <POINT_VIRGULE> <FIN_LIGNE>
+    )
+}
+
+void commandeCreate() :
+{
+    Token tableName;
+    List<Colonne> colonnes = new ArrayList<>();
+}
+{
+    <CREATE> tableName=<ID> <PARENG>
+    colonnes=listeColonnes()
+    <PAREND>
+    {
+        this.base.creerTable(tableName.image, new Schema(colonnes));
+        System.out.println(String.format("> Table %s créée.", tableName.image));
+    }
+}
+
+void commandeInsert() :
+{
+    Token tableName;
+    List<String> listeColonnes = new ArrayList<>();
+    List<Valeur> listeValeurs = new ArrayList<>();
+}
+{
+    <INSERT> tableName=<ID> <PARENG> listeColonnes = listeNomColonnes() <PAREND>
+    <VALUES> <PARENG> listeValeurs = listeValeurs() <PAREND>
+    {
+        this.base.inserer(tableName.image, listeColonnes, listeValeurs);
+        System.out.println(String.format("> 1 ligne insérée dans %s", tableName.image));
+    }
+}
+
+void commandeDrop() :
+{
+    Token tableName;
+}
+{
+    <DROP> tableName=<ID>
+    {
+        this.base.supprimerTable(tableName.image);
+        System.out.println(String.format("> Table %s supprimée.", tableName.image));
+    }
+}
+
+void commandeTables() :
+{}
+{
+    <TABLES>
+    {
+        if (this.base.listerTables().isEmpty()) {
+            System.out.println("> Aucune table dans la base.");
+            return;
+        }
+        System.out.println("> Tables:");
+        for (String tableName : this.base.listerTables()) {
+            System.out.println("- " + tableName);
+        }
+        System.out.println();
+    }
+}
+
+void commandeExit() :
+{}
+{
+    <EXIT>
+    {
+        System.out.println("Au revoir !");
+    }
 }
