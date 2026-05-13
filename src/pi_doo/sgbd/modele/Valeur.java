@@ -61,4 +61,24 @@ public class Valeur {
     public TypeColonne getType() {
         return this.type;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || this.getClass() != o.getClass()) {
+            return false;
+        } else {
+            Valeur v = (Valeur) o;
+            return this.type == v.type && this.valeur.equals(v.valeur);
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(this.type, this.valeur);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Valeur: %s Type: %s", this.valeur, this.type);
+    }
 }

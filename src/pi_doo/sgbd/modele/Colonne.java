@@ -57,4 +57,9 @@ public class Colonne {
     public int hashCode() {
         return java.util.Objects.hash(this.idColonne, this.typeColonne);
     }
+
+    @Override
+    public String toString() {
+        return String.format("Colonne: %s Type: %s", this.idColonne, this.typeColonne);
+    }
 }
