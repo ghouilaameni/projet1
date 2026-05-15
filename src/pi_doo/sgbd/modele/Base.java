@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Iterator;
 
+import pi_doo.sgbd.requete.Selection;
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.TableInexistanteException;
@@ -20,7 +21,6 @@ import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 public class Base{
     private String nom; 
     private Map<String, Table> tables;
-    //TODO Faire un compteur SERIAL global ?
 
     /**
      * Constructeur de la classe Base. Initialise le nom de la base et la collection de tables
@@ -30,7 +30,6 @@ public class Base{
     public Base(String nom) {
         this.nom = nom;
         this.tables = new HashMap<>();
-        this.compteurSerialGlobal = 1;
     }
 
     /**
@@ -113,11 +112,11 @@ public class Base{
      * @param valeurs la liste des valeurs à insérer
      * @throws TableInexistanteException si la table n'existe pas dans la base de données
      */
-    public void inserer(String idTable, List<String> colonnes, List<Valeur> valeurs) {
+    public void insererLigne(String idTable, List<String> colonnes, List<Valeur> valeurs) {
         if (!this.contientTable(idTable)) {
             throw new TableInexistanteException(String.format("La table %s n'existe pas dans la base %s", idTable, nom));
         }
-        this.getTable(idTable).inserer(colonnes, valeurs);
+        this.getTable(idTable).insererLigne(colonnes, valeurs);
     }
 
     /**
@@ -127,170 +126,11 @@ public class Base{
      * @param condition la condition pour sélectionner les lignes à supprimer
      * @throws TableInexistanteException si la table n'existe pas dans la base de données
      */
-    public int supprimer(String idTable, Condition condition) {
+    public int supprimerLignes(String idTable, Condition condition) {
         if (!this.contientTable(idTable)) {
             throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
         }
-        return this.getTable(idTable).supprimer(condition);
-    }
-
-    /**
-     * Filtre les lignes d'une table spécifique de la base de données en fonction d'une condition
-     * 
-     * @param idTable l'identifiant de la table
-     * @param condition la condition pour sélectionner les lignes à filtrer
-     * @return la liste des lignes filtrées
-     */
-    public Table filtrer(Table table, Condition condition) {
-        if (condition == null) {
-            return table;
-        }
-        Schema schemaTable = table.getSchema();
-        Table result = new Table(table.getIdTable() + "_selection", schemaTable);
-
-        List<String> nomColonnes = new ArrayList<>();
-        for (Colonne col : schemaTable.getColonnes()) {
-            nomColonnes.add(col.getIdColonne());
-        }
-
-        List<Ligne> lignesTable = new ArrayList<>();
-
-        for (Ligne ligne : table.getLignes()) {
-            if (condition.evaluer(ligne, schemaTable)) {
-                lignesTable.add(ligne);
-            }
-        }
-        result.insererTout(lignesTable);
-        return result;
-    }
-
-    /**
-     * Projette les lignes d'une table spécifique de la base de données en fonction d'une liste de colonnes
-     * 
-     * @param lignes la liste des lignes à projeter
-     * @param schema le schéma de la table
-     * @param colonnes la liste des noms de colonnes à projeter
-     * @return la liste des lignes projetées
-     */
-    public Table projeter(Table table, List<String> colonnesSelectionnees) {
-        Schema schemaTable = table.getSchema();
-        List<Colonne> colonnesSchema = new ArrayList<>();
-        for (String idColonne : colonnesSelectionnees) {
-            if (!schemaTable.contientColonne(idColonne)) {
-                throw new SelectionException(String.format("La colonne %s n'existe pas dans la table %s", idColonne, table.getIdTable()));
-            }
-            int index = schemaTable.getIndexColonne(idColonne);
-            Colonne colOrigine = schemaTable.getColonnes().get(index);
-            colonnesSchema.add(new Colonne(idColonne, colOrigine.getTypeColonne()));
-        }
-
-        Schema schemaResultat = new Schema(colonnesSchema);
-        Table resultat = new Table(table.getIdTable() + "_projection", schemaResultat);
-        for (Ligne ligne : table.getLignes()) {
-            List<Valeur> valeursProjetees = new ArrayList<>();
-            for (String idColonne : colonnesSelectionnees) {
-                int index = schemaTable.getIndexColonne(idColonne);
-                valeursProjetees.add(ligne.getValeur(index));
-            }
-            resultat.inserer(colonnesSelectionnees, valeursProjetees);
-        }
-        return resultat;
-    }
-
-    private List<Ligne> combinerLignesTables(List<Map.Entry<String, Table>> tablesEntries) {
-        List<Ligne> lignesCombinees = new ArrayList<>();
-        List<List<Valeur>> lignesAccumulees = new ArrayList<>();
-        lignesAccumulees.add(new ArrayList<>());
-        // Pour chaque table, on combine les lignes accumulées avec les lignes de la table courante
-        for (Map.Entry<String, Table> tableEntry : tablesEntries) {
-            Table table = tableEntry.getValue();
-
-            List<List<Valeur>> nouvellesLignes = new ArrayList<>();
-            
-            // Pour chaque ligne accumulée, on combine avec chaque ligne de la table courante
-            for (List<Valeur> ligneAccumulee : lignesAccumulees) {
-                // Pour chaque ligne de la table courante, on crée une nouvelle ligne combinée avec la ligne accumulée
-                for (Ligne ligne : table.getLignes()) {
-                    List<Valeur> ligneCombinee = new ArrayList<>(ligneAccumulee);
-                    ligneCombinee.addAll(ligne.getValeurs());
-                    nouvellesLignes.add(ligneCombinee);
-                }
-            }
-
-            lignesAccumulees = nouvellesLignes;
-
-            // Cas particulier : si la table courante n'a aucune ligne, alors le produit cartésien sera vide
-            if (lignesAccumulees.isEmpty()) {
-                break;
-            }
-        }
-        for (List<Valeur> valeurs : lignesAccumulees) {
-            lignesCombinees.add(new Ligne(valeurs));
-        }
-        return lignesCombinees;
-    }
-
-    /**
-     * Produit cartésien de plusieurs tables de la base de données. Les colonnes du résultat sont préfixées par le nom de la table d'origine
-     * @param tables la map qui contient les tables à croiser et leur alias
-     * @return une nouvelle table résultant du produit cartésien
-     * @throws SelectionException si les tables sont invalides ou si le produit cartésien ne peut pas être effectué
-     * @throws ColonneDejaExistanteException si une colonne avec le même nom existe déjà dans le résultat
-     */
-    public Table produitCartesien(LinkedHashMap<String, Table> tables) {
-        if (tables == null || tables.isEmpty()) {
-            throw new SelectionException("Le produit cartésien nécessite au moins une table");
-        }
-
-        List<Map.Entry<String, Table>> tablesEntries = new ArrayList<>(tables.entrySet());
-
-        List<String> colonnesResultat = new ArrayList<>();
-        List<Colonne> colonnesSchema = new ArrayList<>();
-        StringBuilder nomResultat = new StringBuilder();
-
-        // Préfixer les colonnes avec l'alias de la table d'origine
-        for (Map.Entry<String, Table> tableEntry : tablesEntries) {
-            String alias = tableEntry.getKey();
-            Table table = tableEntry.getValue();
-
-            if (table == null) {
-                throw new SelectionException(String.format("La table associée à l'alias %s est nulle", alias));
-            }
-            nomResultat.append(alias).append("_");
-
-            for (Colonne col : table.getSchema().getColonnes()) {
-                String idAlias = alias + "." + col.getIdColonne();
-                if (table.getIdTable().equals(alias) && tablesEntries.size() == 1) {
-                    idAlias = col.getIdColonne();
-                }
-                if (colonnesResultat.contains(idAlias)) {
-                    throw new ColonneDejaExistanteException(String.format("Conflit de nom de colonne : %s existe déjà dans le résultat du produit cartésien", idAlias));
-                }
-                colonnesResultat.add(idAlias);
-                colonnesSchema.add(new Colonne(idAlias, col.getTypeColonne()));
-            }
-        }
-
-        nomResultat.deleteCharAt(nomResultat.length() - 1);
-        Schema schemaResultat = new Schema(colonnesSchema);
-        List<Ligne> lignesCombinees = this.combinerLignesTables(tablesEntries);
-
-        Table resultat = new Table(nomResultat.toString(), schemaResultat);
-        resultat.insererTout(lignesCombinees);
-        return resultat;
-    }
-
-    private LinkedHashMap<String, Table> getAliasTables(LinkedHashMap<String, String> aliasNomTables) {
-        LinkedHashMap<String, Table> aliasTables = new LinkedHashMap<>();
-        for (Map.Entry<String, String> paire : aliasNomTables.entrySet()) {
-            String alias = paire.getKey();
-            String nomTable = paire.getValue();
-            if (!this.contientTable(nomTable)) {
-                throw new SelectionException(String.format("> Erreur: La table inconnue : %s", nomTable));
-            }
-            aliasTables.put(alias, this.getTable(nomTable));
-        }
-        return aliasTables;
+        return this.getTable(idTable).supprimerLignes(condition);
     }
 
     /**
@@ -303,17 +143,7 @@ public class Base{
      * @throws SelectionException si les tables ou la condition sont invalides
      */
     public Table selectionner(LinkedHashMap<String, String> aliasNomTables, List<String> colonnesSelectionnees, Condition condition) {
-        // Création de la map des alias vers les tables correspondantes
-        LinkedHashMap<String, Table> tablesSelectionnees = this.getAliasTables(aliasNomTables);
-
-        Table tableCombinee = this.produitCartesien(tablesSelectionnees);
-        Table tableFiltree = this.filtrer(tableCombinee, condition);
-        if (!colonnesSelectionnees.get(0).equals("*")) {
-            Table tableProjetee = this.projeter(tableFiltree, colonnesSelectionnees);
-            return tableProjetee;
-        } else {
-            return tableFiltree;
-        }
+        return Selection.selectionner(this, aliasNomTables, colonnesSelectionnees, condition);
     }
 
     /**

@@ -22,6 +22,7 @@ PARSER_BEGIN(Interpreter)
 
 package pi_doo.interpreteur;
 
+import java.io.InputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -50,6 +51,11 @@ public class Interpreter {
     private Base base;
     private boolean exited = false;
 
+    public Interpreter(Base base, InputStream stream) {
+        this(stream);
+        this.base = base;
+    }
+
     private static void affichageDebut(){
         System.out.println("RESULTATS D'EXECUTION :");
         System.out.println("-----------------------");
@@ -58,30 +64,18 @@ public class Interpreter {
     }
 
     public static void main(String[] args) {
-        if (args.length > 1) {
-            throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter <fichier> || make run FILE=<fichier>");
+        if (args.length > 0) {
+            throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter < <fichier> || make run FILE=<fichier>");
         }
         Interpreter.affichageDebut();
-        // TODO tout passer par l'entrée standard pour pouvoir faire du pipe et des redirections
         if (args.length == 0) {
-            System.out.println("Aucun fichier fourni, utilisation de l'entrée standard. Tapez vos commandes SQL suivies d'un point-virgule (;).");
-            System.out.println("Pour quitter, tapez 'EXIT;'.");
-        } else if (args.length == 1) {
+            Interpreter parser = new Interpreter(new Base("mabase"), System.in);
             try {
-                FileInputStream fis = new FileInputStream(args[0]);
-                Interpreter parser = new Interpreter(fis, new Base("mabase"));
                 parser.Start();
-            } catch (FileNotFoundException e) {
-                throw new InterpreteurException("Fichier non trouvé: " + args[0]);
             } catch (ParseException e) {
                 throw new InterpreteurException("Erreur de syntaxe: " + e.getMessage());
             }
         }
-    }
-
-    public Interpreter(FileInputStream fis, Base base) {
-        this(fis);
-        this.base = base;
     }
 }
 
@@ -259,7 +253,7 @@ void commandeInsert() :
     <VALUES> <PARENG> listeValeurs = listeValeurs() <PAREND>
     {
         try {
-            this.base.inserer(tableName.image, listeColonnes, listeValeurs);
+            this.base.insererLigne(tableName.image, listeColonnes, listeValeurs);
             System.out.println(String.format("> 1 ligne insérée dans %s", tableName.image));
         } catch (SGBDException e) {
             System.out.println(e.getMessage());
@@ -367,7 +361,7 @@ void commandeDelete() :
 {
     <DELETE> tableName=<ID> (<WHERE> condition=expressionLogique())? {
         try {
-            int nbLignes = this.base.supprimer(tableName.image, condition);
+            int nbLignes = this.base.supprimerLignes(tableName.image, condition);
             System.out.println(String.format("> %d ligne(s) supprimée(s) de %s", nbLignes, tableName.image));
         } catch (SGBDException e) {
             System.out.println(e.getMessage());
@@ -408,9 +402,7 @@ void commandeExit() :
 {
     <EXIT>
     {
-        if (!this.exited) {
-            System.out.println("> Au revoir !");
-            this.exited = true;
-        }
+        System.out.println("> Au revoir !");
+        System.exit(0);
     }
 }

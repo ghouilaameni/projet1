@@ -13,12 +13,10 @@ import pi_doo.sgbd.exception.NombreValeursInvalideException;
 import pi_doo.sgbd.exception.InsertionException;
 
 /**
- * Représente une table d'une base de données.
- * Une table est composée d'un schéma définissant la structure des colonnes
- * et d'une collection de lignes respectant ce schéma.
- * Gère l'insertion, la suppression et la validation des données.
+ * Représente une table dans la base de données, avec un identifiant, un schéma et une liste de lignes.
  */
 public class Table{
+    private static int compteurSerialGlobal = 1;
     private String idTable;
     private Schema schema;
     private List<Ligne> lignes;
@@ -26,7 +24,8 @@ public class Table{
     private static final int MIN_LONGUEUR_TO_STRING = 15;
 
     /**
-     * Crée une table avec un identifiant et un schéma donnés.
+     * Crée une table avec un identifiant et un schéma donnés
+     * 
      * @param idTable l'identifiant de la table
      * @param schema le schéma de la table
      */
@@ -38,7 +37,8 @@ public class Table{
     }
 
     /**
-     * Vérifie que toutes les colonnes fournies existent dans le schéma.
+     * Vérifie que toutes les colonnes fournies existent dans le schéma
+     * 
      * @param colonnes les noms des colonnes à vérifier
      * @return true si toutes les colonnes existent, false sinon
      */
@@ -60,7 +60,8 @@ public class Table{
     }
 
     /**
-     * Vérifie qu'une ligne respecte le schéma de la table.
+     * Vérifie qu'une ligne respecte le schéma de la table
+     * 
      * @param ligne la ligne à valider
      * @return true si la ligne est valide, false sinon
      */
@@ -77,39 +78,23 @@ public class Table{
                 return false;
             }
         }
+
         return true;
     }
 
     /**
-     * Insère une nouvelle ligne dans la table.
-     * @param colonnes les colonnes fournies pour l'insertion
-     * @param valeurs les valeurs associées aux colonnes
-     * @throws ColonneInexistanteException si une colonne n'existe pas dans le schéma
-     * @throws LigneException si la ligne générée ne correspond pas au schéma
-     * @throws NombreValeursInvalideException si une colonne obligatoire n'est pas fournie
-     */
-    public void inserer(List<String> colonnes, List<Valeur> valeurs) {
-        Ligne ligne = this.genererLigne(colonnes, valeurs);
-        if (!this.ligneValide(ligne)) {
-            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + this.idTable);
-        }
-
-        this.lignes.add(ligne);
-    }
-
-    /**
-     * Génère la prochaine valeur d'une colonne SERIAL.
+     * Génère la prochaine valeur d'une colonne SERIAL
+     * 
      * @param idColonne l'identifiant de la colonne SERIAL
      * @return la valeur générée pour la colonne
      */
-    private Valeur genererIndexSerial(String idColonne) {
-        int compteur = this.compteursSerial.getOrDefault(idColonne, 0) + 1;
-        this.compteursSerial.put(idColonne, compteur);
-        return new Valeur(TypeColonne.SERIAL, compteur);
+    private static Valeur genererIndexSerial(String idColonne) {
+        return new Valeur(TypeColonne.SERIAL, compteurSerialGlobal++);
     }
 
     /**
-     * Construit une ligne complète alignée sur l'ordre des colonnes du schéma.
+     * Construit une ligne complète alignée sur l'ordre des colonnes du schéma
+     * 
      * @param colonnes les colonnes fournies par l'utilisateur
      * @param valeurs les valeurs fournies par l'utilisateur
      * @return une ligne complète prête à être insérée
@@ -139,7 +124,30 @@ public class Table{
         return new Ligne(listeValeurs);
     }
 
-    public void insererTout(List<Ligne> lignes) {
+    /**
+     * Insère une nouvelle ligne dans la table
+     * 
+     * @param colonnes les colonnes fournies pour l'insertion
+     * @param valeurs les valeurs associées aux colonnes
+     * @throws ColonneInexistanteException si une colonne n'existe pas dans le schéma
+     * @throws LigneException si la ligne générée ne correspond pas au schéma
+     * @throws NombreValeursInvalideException si une colonne obligatoire n'est pas fournie
+     */
+    public void insererLigne(List<String> colonnes, List<Valeur> valeurs) {
+        Ligne ligne = this.genererLigne(colonnes, valeurs);
+        if (!this.ligneValide(ligne)) {
+            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + this.idTable);
+        }
+        this.lignes.add(ligne);
+    }
+
+    /**
+     * Insère plusieurs lignes dans la table
+     * 
+     * @param lignes la liste des lignes à insérer
+     * @throws LigneException si une ligne ne correspond pas au schéma
+     */
+    public void insererLignes(List<Ligne> lignes) {
         for (Ligne ligne : lignes) {
             if (!this.ligneValide(ligne)) {
                 throw new InsertionException("Une ligne ne correspond pas au schéma de la table " + this.idTable);
@@ -149,7 +157,9 @@ public class Table{
     }
 
     /**
-     * Supprime toutes les lignes de la table.
+     * Supprime toutes les lignes de la table
+     * 
+     * @return le nombre de lignes supprimées
      */
     private int supprimerToutesLignes() {
         int count = this.lignes.size();
@@ -158,28 +168,29 @@ public class Table{
     }
 
     /**
-     * Supprime toutes les lignes qui satisfont la condition donnée.
+     * Supprime toutes les lignes qui satisfont la condition donnée
+     * 
      * @param condition la condition à évaluer sur chaque ligne
      * @return le nombre de lignes supprimées
      */
-    public int supprimer(Condition condition) {
+    //TODO Itérateur ?
+    public int supprimerLignes(Condition condition) {
         if (condition == null) {
             return this.supprimerToutesLignes();
         }
-        int compteur = 0;
+        int nbLignes = this.lignes.size();
         // Parcours à l'envers pour éviter les problèmes de suppression pendant l'itération
         for (int i = this.lignes.size() - 1; i >= 0; i--) {
-            Ligne ligne = this.lignes.get(i);
-            if (condition.evaluer(ligne, this.schema)) {
+            if (condition.evaluer(this.lignes.get(i), this.schema)) {
                 this.lignes.remove(i);
-                compteur++;
             }
         }
-        return compteur;
+        return nbLignes - this.lignes.size();
     }
 
     /**
-     * Retourne le schéma de la table.
+     * Retourne le schéma de la table
+     * 
      * @return le schéma de la table
      */
     public Schema getSchema() {
@@ -187,7 +198,8 @@ public class Table{
     }
 
     /**
-     * Retourne la liste des lignes de la table.
+     * Retourne la liste des lignes de la table
+     * 
      * @return les lignes de la table
      */
     public List<Ligne> getLignes() {
@@ -195,18 +207,8 @@ public class Table{
     }
 
     /**
-     * Affiche le contenu de la table.
-     */
-    public void afficher() {
-        System.out.println("Table: " + this.idTable);
-        System.out.println("Schéma: " + this.schema.getColonnes());
-        for (Ligne ligne : this.lignes) {
-            ligne.afficher();
-        }
-    }
-
-    /**
-     * Retourne l'identifiant de la table.
+     * Retourne l'identifiant de la table
+     * 
      * @return l'identifiant de la table
      */
     public String getIdTable() {
@@ -218,9 +220,10 @@ public class Table{
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         StringBuilder sb = new StringBuilder();
         StringBuilder separateur = new StringBuilder();
+
         sb.append("> Table: ").append(this.idTable).append("\n");
         sb.append("| ");
         separateur.append("| ");
@@ -238,6 +241,7 @@ public class Table{
             }
             sb.append("\n");
         }
+
         return sb.toString();
     }
 }

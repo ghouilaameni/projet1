@@ -31,7 +31,7 @@ print: compile
 	javap -classpath $(BIN_DIR) $(shell find $(CLASSES_DIR) -name "*.class")
 
 run:
-	java -classpath $(BIN_DIR) $(MAIN) $(FILE)
+	java -classpath $(BIN_DIR) $(MAIN) < $(FILE)
 
 test: compile
 	mkdir -p $(BIN_TEST_DIR)
