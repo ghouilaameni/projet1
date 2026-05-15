@@ -35,6 +35,11 @@ INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Trident", 13, 88);
 INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Bulle d'eau", 13, 55);
 INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Bo staff", 14, 35);
 INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Bat-cycle", 14, 65);
+INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Bat-cycle", 14, 65);
+INSERT INTO gadgets (nom, hero_id, puissance) VALUES ("Bat-cycle", 14, 65);
+
+SELECT puissance, hero_id
+FROM gadgets;
 
 EXIT;
 

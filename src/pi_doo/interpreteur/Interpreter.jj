@@ -9,7 +9,7 @@ options {
   ERROR_REPORTING = true;
   JAVA_UNICODE_ESCAPE = false;
   UNICODE_INPUT = false;
-  IGNORE_CASE = false;
+  IGNORE_CASE = true;
   USER_TOKEN_MANAGER = false;
   USER_CHAR_STREAM = false;
   BUILD_PARSER = true;
@@ -27,6 +27,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Arrays;
 
 import pi_doo.sgbd.modele.Base;
 import pi_doo.sgbd.modele.Colonne;
@@ -38,14 +40,15 @@ import pi_doo.sgbd.modele.Valeur;
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.condition.ConditionComparaison;
 import pi_doo.sgbd.condition.ConditionLogique;
-import pi_doo.sgbd.condition.ConditionVrai;
 import pi_doo.sgbd.condition.OperateurComparaison;
 import pi_doo.sgbd.condition.OperateurLogique;
 import pi_doo.sgbd.condition.OperandeColonne;
 import pi_doo.sgbd.condition.OperandeValeur;
+import pi_doo.sgbd.exception.SGBDException;
 
 public class Interpreter {
     private Base base;
+    private boolean exited = false;
 
     private static void affichageDebut(){
         System.out.println("RESULTATS D'EXECUTION :");
@@ -117,7 +120,7 @@ TOKEN : {
     | <PP: "<">
     | <NUMBER: (["0"-"9"])+>
     | <STRING: "\"" (~["\""])* "\"">
-    | <ID: ["a"-"z","A"-"Z","0"-"9","_"] (["a"-"z","A"-"Z","0"-"9","_"])*>
+    | <ID: (["a"-"z","0"-"9","_","."])+>
     | <COMMENT: "--" (~["\n"])*>
     | <FIN_LIGNE: "\n">
 }
@@ -216,7 +219,7 @@ void commande() :
         (
             commandeCreate()
             | commandeInsert()
-            /*| commandeSelect()*/
+            | commandeSelect()
             | commandeDrop()
             | commandeDelete()
             | commandeTables()
@@ -225,6 +228,7 @@ void commande() :
     )
 }
 
+//TODO Try catch pour chaque commande pour éviter que l'exécution s'arrête à la première erreur
 void commandeCreate() :
 {
     Token tableName;
@@ -235,8 +239,12 @@ void commandeCreate() :
     colonnes=listeColonnes()
     <PAREND>
     {
-        this.base.creerTable(tableName.image, new Schema(colonnes));
-        System.out.println(String.format("> Table %s créée.", tableName.image));
+        try {
+            this.base.creerTable(tableName.image, new Schema(colonnes));
+            System.out.println(String.format("> Table %s créée.", tableName.image));
+        } catch (SGBDException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
 
@@ -250,15 +258,17 @@ void commandeInsert() :
     <INSERT> tableName=<ID> <PARENG> listeColonnes = listeNomColonnes() <PAREND>
     <VALUES> <PARENG> listeValeurs = listeValeurs() <PAREND>
     {
-        this.base.inserer(tableName.image, listeColonnes, listeValeurs);
-        System.out.println(String.format("> 1 ligne insérée dans %s", tableName.image));
+        try {
+            this.base.inserer(tableName.image, listeColonnes, listeValeurs);
+            System.out.println(String.format("> 1 ligne insérée dans %s", tableName.image));
+        } catch (SGBDException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
 
 OperateurLogique operateurLogique() :
-{
-    Token t;
-}
+{Token t;}
 {
     (
         t=<AND> {return OperateurLogique.ET;}
@@ -267,9 +277,7 @@ OperateurLogique operateurLogique() :
 }
 
 OperateurComparaison operateurComparaison() :
-{
-    Token t;
-}
+{Token t;}
 {
     (
         t=<EQUAL> {return OperateurComparaison.EGAL;}
@@ -306,6 +314,51 @@ Condition expressionLogique() :
     {return gauche;}
 }
 
+LinkedHashMap<String, String> aliasTables() :
+{
+    LinkedHashMap<String, String> alias = new LinkedHashMap<>();
+    Token nomTable, aliasTable;
+}
+{
+    nomTable=<ID>
+    (
+        (<AS>)? aliasTable=<ID> {alias.put(aliasTable.image, nomTable.image);}
+        | {alias.put(nomTable.image, nomTable.image);}
+    )
+    (
+        <VIRGULE> nomTable=<ID>
+        (
+            (<AS>)? aliasTable=<ID> {alias.put(aliasTable.image, nomTable.image);}
+            | {alias.put(nomTable.image, nomTable.image);}
+        )
+    )*
+    {return alias;}
+}
+
+void commandeSelect() :
+{
+    List<String> colonnes = null;
+    LinkedHashMap<String, String> aliasTables;
+    Condition condition = null;
+}
+{
+    <SELECT>
+    (
+        <ETOILE> {colonnes = Arrays.asList("*");}
+        | colonnes = listeNomColonnes()
+    ) (<FIN_LIGNE>)?
+    <FROM> aliasTables = aliasTables() ((<FIN_LIGNE>)? <WHERE> condition = expressionLogique())?
+    {
+        try {
+            Table resultat = this.base.selectionner(aliasTables, colonnes, condition);
+            System.out.println(resultat);
+        } catch (SGBDException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
+    }
+}
+
 void commandeDelete() :
 {
     Token tWhere, tableName;
@@ -313,21 +366,18 @@ void commandeDelete() :
 }
 {
     <DELETE> tableName=<ID> (<WHERE> condition=expressionLogique())? {
-        if (condition == null) {
-            condition = new ConditionVrai();
+        try {
+            int nbLignes = this.base.supprimer(tableName.image, condition);
+            System.out.println(String.format("> %d ligne(s) supprimée(s) de %s", nbLignes, tableName.image));
+        } catch (SGBDException e) {
+            System.out.println(e.getMessage());
         }
-        System.out.println(this.base.getTable(tableName.image));
-        int nbLignes = this.base.supprimer(tableName.image, condition);
-        System.out.println(String.format("> %d ligne(s) supprimée(s) de %s", nbLignes, tableName.image));
-        System.out.println(this.base.getTable(tableName.image));
     }
     
 }
 
 void commandeDrop() :
-{
-    Token tableName;
-}
+{Token tableName;}
 {
     <DROP> tableName=<ID>
     {
@@ -358,6 +408,9 @@ void commandeExit() :
 {
     <EXIT>
     {
-        System.out.println("Au revoir !");
+        if (!this.exited) {
+            System.out.println("> Au revoir !");
+            this.exited = true;
+        }
     }
 }

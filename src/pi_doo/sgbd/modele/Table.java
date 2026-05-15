@@ -139,12 +139,33 @@ public class Table{
         return new Ligne(listeValeurs);
     }
 
+    public void insererTout(List<Ligne> lignes) {
+        for (Ligne ligne : lignes) {
+            if (!this.ligneValide(ligne)) {
+                throw new InsertionException("Une ligne ne correspond pas au schéma de la table " + this.idTable);
+            }
+        }
+        this.lignes.addAll(lignes);
+    }
+
+    /**
+     * Supprime toutes les lignes de la table.
+     */
+    private int supprimerToutesLignes() {
+        int count = this.lignes.size();
+        this.lignes.clear();
+        return count;
+    }
+
     /**
      * Supprime toutes les lignes qui satisfont la condition donnée.
      * @param condition la condition à évaluer sur chaque ligne
      * @return le nombre de lignes supprimées
      */
     public int supprimer(Condition condition) {
+        if (condition == null) {
+            return this.supprimerToutesLignes();
+        }
         int compteur = 0;
         // Parcours à l'envers pour éviter les problèmes de suppression pendant l'itération
         for (int i = this.lignes.size() - 1; i >= 0; i--) {

@@ -273,5 +273,34 @@ public class TestBase {
         }
     }
 
-    // Test base.supprimer
+    @Test
+    public void testBaseSupprimer() {
+        for (int i = 1; i <= 5; i++) {
+            this.base.inserer(
+                "TableTest",
+                Arrays.asList("ColonneTest2"),
+                Arrays.asList(
+                    new Valeur(TypeColonne.VARCHAR, String.format("Test %d", i))
+                )
+            );
+        }
+
+        Schema schema = this.base.getTable("TableTest").getSchema();
+        this.base.supprimer(
+            "TableTest",
+            new ConditionComparaison(
+                new OperandeColonne("ColonneTest2"),
+                OperateurComparaison.SUPERIEUR,
+                new OperandeValeur(new Valeur(TypeColonne.VARCHAR, "Test 3"))
+            )
+        );
+
+        List<Ligne> lignesRestantes = this.base.getTable("TableTest").getLignes();
+        assertThat(lignesRestantes, hasSize(3));
+        for (Ligne ligne : lignesRestantes) {
+            Valeur valeur = ligne.getValeur(schema.getIndexColonne("ColonneTest2"));
+            assertThat(valeur.getType(), equalTo(TypeColonne.VARCHAR));
+            assertThat(valeur.getValeur(), anyOf(equalTo("Test 1"), equalTo("Test 2"), equalTo("Test 3")));
+        }
+    }
 }
