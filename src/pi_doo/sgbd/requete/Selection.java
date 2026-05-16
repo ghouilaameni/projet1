@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import pi_doo.sgbd.modele.Base;
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.condition.Condition;
-import pi_doo.sgbd.exception.SelectionException;
+import pi_doo.sgbd.exception.TableInexistanteException;
 
 public class Selection {
     private static LinkedHashMap<String, Table> getAliasTables(Base base, LinkedHashMap<String, String> aliasNomTables) {
@@ -16,7 +16,7 @@ public class Selection {
             String alias = paire.getKey();
             String nomTable = paire.getValue();
             if (!base.contientTable(nomTable)) {
-                throw new SelectionException(String.format("> Erreur: La table inconnue : %s", nomTable));
+                throw new TableInexistanteException(String.format("> Erreur: La table inconnue : %s", nomTable));
             }
             aliasTables.put(alias, base.getTable(nomTable));
         }
@@ -30,7 +30,7 @@ public class Selection {
      * @param colonnesSelectionnees la liste des colonnes à projeter (ou "*" pour toutes les colonnes)
      * @param condition la condition pour filtrer les lignes (peut être null pour ne pas filtrer)
      * @return une nouvelle table résultant de la sélection
-     * @throws SelectionException si les tables ou la condition sont invalides
+     * @throws TableInexistanteException si une des tables spécifiées n'existe pas dans la base de données
      */
     public static Table selectionner(Base base, LinkedHashMap<String, String> aliasNomTables, List<String> colonnesSelectionnees, Condition condition) {
         LinkedHashMap<String, Table> tablesSelectionnees = Selection.getAliasTables(base, aliasNomTables);

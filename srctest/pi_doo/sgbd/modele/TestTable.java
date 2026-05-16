@@ -87,7 +87,7 @@ public class TestTable {
 
     @Test
     public void testTableInserer() {
-        this.table.inserer(
+        this.table.insererLigne(
             TestTable.listColonnesString,
             TestTable.listValeurs
         );
@@ -97,7 +97,7 @@ public class TestTable {
         assertThat(ligne1.getValeur(this.table.getSchema().getIndexColonne("ColonneTest2")).getString(), equalTo("Test"));
 
         Table table2 = new Table("TableTest2", new Schema(TestTable.listColonnes2));
-        table2.inserer(
+        table2.insererLigne(
             TestTable.listColonnes2String,
             TestTable.listValeurs2
         );
@@ -105,14 +105,14 @@ public class TestTable {
         Ligne ligne2 = table2.getLignes().get(0);
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest3")).getInt(), equalTo(42));
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial1")).getInt(), equalTo(1));
-        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial2")).getInt(), equalTo(1));
+        assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("Serial2")).getInt(), equalTo(2));
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest4")).getString(), equalTo("Test2"));
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest5")).getString(), equalTo("Test3"));
     }
 
     @Test(expected=InsertionException.class)
     public void testTableInsererException() {
-        this.table.inserer(
+        this.table.insererLigne(
             TestTable.listColonnesString,
             TestTable.listValeurs2
         );
@@ -120,7 +120,7 @@ public class TestTable {
 
     @Test(expected=InsertionException.class)
     public void testTableInsererException2() {
-        this.table.inserer(
+        this.table.insererLigne(
             TestTable.listColonnes2String,
             TestTable.listValeurs2
         );
@@ -128,7 +128,7 @@ public class TestTable {
 
     @Test(expected=InsertionException.class)
     public void testTableInsererException3() {
-        this.table.inserer(
+        this.table.insererLigne(
             TestTable.listColonnesString,
             Arrays.asList(
                 new Valeur(TypeColonne.VARCHAR, "ERREUR"),
@@ -139,7 +139,7 @@ public class TestTable {
 
     @Test(expected=InsertionException.class)
     public void testTableInsererException4() {
-        this.table.inserer(
+        this.table.insererLigne(
             TestTable.listColonnesString,
             Arrays.asList(
                 new Valeur(TypeColonne.SERIAL, 45),
@@ -151,7 +151,7 @@ public class TestTable {
     @Test
     public void testTableGetLignes() {
         assertThat(this.table.getLignes(), hasSize(0));
-        this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
+        this.table.insererLigne(TestTable.listColonnesString, TestTable.listValeurs);
         assertThat(this.table.getLignes(), hasSize(1));
         Ligne ligne = this.table.getLignes().get(0);
         assertThat(ligne.getValeurs(), equalTo(TestTable.listValeurs));
@@ -159,14 +159,14 @@ public class TestTable {
 
     @Test
     public void testTableSupprimer() {
-        this.table.inserer(TestTable.listColonnesString, TestTable.listValeurs);
-        this.table.inserer(TestTable.listColonnesString, Arrays.asList(
+        this.table.insererLigne(TestTable.listColonnesString, TestTable.listValeurs);
+        this.table.insererLigne(TestTable.listColonnesString, Arrays.asList(
             new Valeur(TypeColonne.INT, 43),
             new Valeur(TypeColonne.VARCHAR, "Test2")
         ));
         
         assertThat(this.table.getLignes(), hasSize(2));
-        int nb = this.table.supprimer(new ConditionComparaison(
+        int nb = this.table.supprimerLignes(new ConditionComparaison(
             new OperandeColonne("ColonneTest"),
             OperateurComparaison.EGAL,
             new OperandeValeur(new Valeur(TypeColonne.INT, 42))
@@ -174,7 +174,7 @@ public class TestTable {
         assertThat(this.table.getLignes(), hasSize(1));
         assertThat(nb, equalTo(1));
 
-        nb = this.table.supprimer(new ConditionComparaison(
+        nb = this.table.supprimerLignes(new ConditionComparaison(
             new OperandeColonne("ColonneTest"),
             OperateurComparaison.SUPERIEUR,
             new OperandeValeur(new Valeur(TypeColonne.INT, 100))
