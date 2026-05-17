@@ -384,15 +384,7 @@ void commandeTables() :
 {
     <TABLES>
     {
-        if (this.base.listerTables().isEmpty()) {
-            System.out.println("> Aucune table dans la base.");
-            return;
-        }
-        System.out.println("> Tables:");
-        for (String tableName : this.base.listerTables()) {
-            System.out.println("- " + tableName);
-        }
-        System.out.println();
+        System.out.println(this.base);
     }
 }
 
