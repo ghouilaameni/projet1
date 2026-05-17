@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
+import java.util.Iterator;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
@@ -173,16 +174,14 @@ public class Table{
      * @param condition la condition à évaluer sur chaque ligne
      * @return le nombre de lignes supprimées
      */
-    //TODO Itérateur ?
     public int supprimerLignes(Condition condition) {
         if (condition == null) {
             return this.supprimerToutesLignes();
         }
         int nbLignes = this.lignes.size();
-        // Parcours à l'envers pour éviter les problèmes de suppression pendant l'itération
-        for (int i = this.lignes.size() - 1; i >= 0; i--) {
-            if (condition.evaluer(this.lignes.get(i), this.schema)) {
-                this.lignes.remove(i);
+        for (Iterator<Ligne> iter = this.lignes.iterator(); iter.hasNext();) {
+            if (condition.evaluer(iter.next(), this.schema)) {
+                iter.remove();
             }
         }
         return nbLignes - this.lignes.size();
