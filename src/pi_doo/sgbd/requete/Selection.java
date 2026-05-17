@@ -9,6 +9,9 @@ import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.TableInexistanteException;
 
+/**
+ * Classe utilitaire pour effectuer une sélection sur la base de données en combinant les opérations de produit cartésien, filtrage et projection
+ */
 public class Selection {
     private static LinkedHashMap<String, Table> getAliasTables(Base base, LinkedHashMap<String, String> aliasNomTables) {
         LinkedHashMap<String, Table> aliasTables = new LinkedHashMap<>();
@@ -25,6 +28,7 @@ public class Selection {
 
     /**
      * Effectue une sélection sur la base de données en combinant les opérations de produit cartésien, filtrage et projection
+     * 
      * @param base la base de données sur laquelle effectuer la sélection
      * @param aliasNomTables une map associant les alias aux noms des tables à sélectionner
      * @param colonnesSelectionnees la liste des colonnes à projeter (ou "*" pour toutes les colonnes)

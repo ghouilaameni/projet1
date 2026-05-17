@@ -14,7 +14,6 @@ import pi_doo.sgbd.exception.TableInexistanteException;
 import pi_doo.sgbd.exception.SelectionException;
 import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 
-//TODO Refaire les comms
 /**
  * Représente une base de données contenant plusieurs tables.
  */
@@ -23,7 +22,7 @@ public class Base{
     private Map<String, Table> tables;
 
     /**
-     * Constructeur de la classe Base. Initialise le nom de la base et la collection de tables
+     * Constructeur de la classe Base
      * 
      * @param nom le nom de la base de données
      */

@@ -222,7 +222,6 @@ void commande() :
     )
 }
 
-//TODO Try catch pour chaque commande pour éviter que l'exécution s'arrête à la première erreur
 void commandeCreate() :
 {
     Token tableName;

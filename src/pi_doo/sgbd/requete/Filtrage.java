@@ -8,6 +8,9 @@ import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.Ligne;
 import pi_doo.sgbd.condition.Condition;
 
+/**
+ * Classe utilitaire pour filtrer les lignes d'une table en fonction d'une condition
+ */
 public class Filtrage {
     /**
      * Filtre les lignes d'une table spécifique de la base de données en fonction d'une condition

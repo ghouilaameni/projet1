@@ -13,6 +13,9 @@ import pi_doo.sgbd.modele.Valeur;
 import pi_doo.sgbd.exception.SelectionException;
 import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 
+/**
+ * Classe utilitaire pour effectuer le produit cartésien
+ */
 public class ProduitCartesien {
     private static List<Ligne> combinerLignesTables(List<Map.Entry<String, Table>> tablesEntries) {
         List<Ligne> lignesCombinees = new ArrayList<>();
