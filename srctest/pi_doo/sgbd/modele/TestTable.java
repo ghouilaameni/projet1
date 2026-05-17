@@ -13,6 +13,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.exception.InsertionException;
 import pi_doo.sgbd.condition.ConditionComparaison;
@@ -21,9 +22,9 @@ import pi_doo.sgbd.condition.OperandeColonne;
 import pi_doo.sgbd.condition.OperandeValeur;
 
 public class TestTable {
-    private static List<Colonne> listColonnes;
+    private static LinkedHashSet<Colonne> setColonnes;
     private static List<String> listColonnesString;
-    private static List<Colonne> listColonnes2;
+    private static LinkedHashSet<Colonne> setColonnes2;
     private static List<String> listColonnes2String;
     private static List<Valeur> listValeurs;
     private static List<Valeur> listValeurs2;
@@ -32,7 +33,7 @@ public class TestTable {
 
     @BeforeClass
     public static void beforeClass() {
-        TestTable.listColonnes = Collections.unmodifiableList(Arrays.asList(
+        TestTable.setColonnes = new LinkedHashSet<>(Arrays.asList(
                 new Colonne("ColonneTest", TypeColonne.INT),
                 new Colonne("ColonneTest2", TypeColonne.VARCHAR)
         ));
@@ -47,7 +48,7 @@ public class TestTable {
                 new Valeur(TypeColonne.VARCHAR, "Test")
         ));
 
-        TestTable.listColonnes2 = Collections.unmodifiableList(Arrays.asList(
+        TestTable.setColonnes2 = new LinkedHashSet<>(Arrays.asList(
                 new Colonne("ColonneTest3", TypeColonne.INT),
                 new Colonne("ColonneTest4", TypeColonne.VARCHAR),
                 new Colonne("Serial1", TypeColonne.SERIAL),
@@ -67,7 +68,7 @@ public class TestTable {
                 new Valeur(TypeColonne.VARCHAR, "Test3")
         ));
 
-        TestTable.schema = new Schema(TestTable.listColonnes);
+        TestTable.schema = new Schema(TestTable.setColonnes);
     }
 
     @Before
@@ -96,7 +97,7 @@ public class TestTable {
         assertThat(ligne1.getValeur(this.table.getSchema().getIndexColonne("ColonneTest")).getInt(), equalTo(42));
         assertThat(ligne1.getValeur(this.table.getSchema().getIndexColonne("ColonneTest2")).getString(), equalTo("Test"));
 
-        Table table2 = new Table("TableTest2", new Schema(TestTable.listColonnes2));
+        Table table2 = new Table("TableTest2", new Schema(TestTable.setColonnes2));
         table2.insererLigne(
             TestTable.listColonnes2String,
             TestTable.listValeurs2

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
@@ -64,7 +65,7 @@ public class ProduitCartesien {
         List<Map.Entry<String, Table>> tablesEntries = new ArrayList<>(tables.entrySet());
 
         List<String> colonnesResultat = new ArrayList<>();
-        List<Colonne> colonnesSchema = new ArrayList<>();
+        LinkedHashSet<Colonne> colonnesSchema = new LinkedHashSet<>();
         StringBuilder nomResultat = new StringBuilder();
 
         // Préfixer les colonnes avec l'alias de la table d'origine

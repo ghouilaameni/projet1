@@ -7,23 +7,26 @@ import org.junit.Before;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.hasSize;
-
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasProperty;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 
+import pi_doo.sgbd.modele.Colonne;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
 import pi_doo.sgbd.exception.ColonneDejaExistanteException;
 
 public class TestSchema {
-    private static List<Colonne> listColonnes;
+    private static LinkedHashSet<Colonne> setColonnes;
     private Schema schema;
 
     @BeforeClass
     public static void beforeClass() {
-        TestSchema.listColonnes = Collections.unmodifiableList(Arrays.asList(
+        TestSchema.setColonnes = new LinkedHashSet<>(Arrays.asList(
                 new Colonne("ColonneTest", TypeColonne.SERIAL),
                 new Colonne("ColonneTest2", TypeColonne.VARCHAR)
         ));
@@ -31,7 +34,7 @@ public class TestSchema {
 
     @Before
     public void beforeTest() {
-        this.schema = new Schema(TestSchema.listColonnes);
+        this.schema = new Schema(TestSchema.setColonnes);
     }
 
     @Test
@@ -54,8 +57,8 @@ public class TestSchema {
 
     @Test
     public void testSchemaGetColonne() throws ColonneInexistanteException {
-        assertThat(this.schema.getColonne("ColonneTest"), equalTo(TestSchema.listColonnes.get(0)));
-        assertThat(this.schema.getColonne("ColonneTest2"), equalTo(TestSchema.listColonnes.get(1)));
+        assertThat(this.schema.getColonne("ColonneTest"), equalTo(TestSchema.setColonnes.iterator().next()));
+        assertThat(this.schema.getColonne("ColonneTest2"), equalTo(TestSchema.setColonnes.toArray(new Colonne[0])[1]));
     }
 
     @Test(expected=ColonneInexistanteException.class)
@@ -65,8 +68,11 @@ public class TestSchema {
 
     @Test
     public void testSchemaGetColonnes() {
-        assertThat(this.schema.getColonnes(), equalTo(TestSchema.listColonnes));
-        assertThat(this.schema.getColonnes(), hasSize(TestSchema.listColonnes.size()));
+        assertThat(this.schema.getColonnes(), hasSize(TestSchema.setColonnes.size()));
+        assertThat(this.schema.getColonnes(), contains(
+            hasProperty("idColonne", equalTo("ColonneTest")),
+            hasProperty("idColonne", equalTo("ColonneTest2"))
+        ));
     }
 
     @Test
@@ -79,9 +85,9 @@ public class TestSchema {
 
     @Test(expected=ColonneDejaExistanteException.class)
     public void testSchemaValeurValideColonneDejaExistante() {
-        new Schema(Arrays.asList(
+        new Schema(new LinkedHashSet<>(Arrays.asList(
                 new Colonne("ColonneTest", TypeColonne.SERIAL),
                 new Colonne("ColonneTest", TypeColonne.VARCHAR)
-        ));
+        )));
     }
 }

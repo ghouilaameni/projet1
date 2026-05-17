@@ -9,6 +9,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
@@ -26,11 +27,11 @@ public class TestProjection {
         TestProjection.table = new Table(
             "TableTest",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("ColonneTest", TypeColonne.SERIAL),
                     new Colonne("ColonneTest2", TypeColonne.VARCHAR),
                     new Colonne("ColonneTest3", TypeColonne.INT)
-                )
+                ))
             )
         );
 
@@ -88,11 +89,11 @@ public class TestProjection {
         Table tableVide = new Table(
             "TableVide",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("ColonneTest", TypeColonne.SERIAL),
                     new Colonne("ColonneTest2", TypeColonne.VARCHAR),
                     new Colonne("ColonneTest3", TypeColonne.INT)
-                )
+                ))
             )
         );
 

@@ -9,6 +9,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
@@ -30,11 +31,11 @@ public class TestFiltrage {
         TestFiltrage.table = new Table(
             "TableTest",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("ColonneTest", TypeColonne.SERIAL),
                     new Colonne("ColonneTest2", TypeColonne.VARCHAR),
                     new Colonne("ColonneTest3", TypeColonne.INT)
-                )
+                ))
             )
         );
 

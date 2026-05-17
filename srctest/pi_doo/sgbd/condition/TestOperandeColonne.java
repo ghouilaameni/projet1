@@ -6,6 +6,7 @@ import org.junit.Test;
 import org.junit.Ignore;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.TypeColonne;
 import pi_doo.sgbd.modele.Valeur;
@@ -18,7 +19,10 @@ public class TestOperandeColonne {
     public void testOperandeColonneEvaluer() {
         Valeur alice = new Valeur(TypeColonne.VARCHAR, "Alice");
         Valeur unInt = new Valeur(TypeColonne.INT, 1);
-        Schema schema = new Schema(Arrays.asList(new Colonne("id", TypeColonne.INT), new Colonne("name", TypeColonne.VARCHAR)));
+        Schema schema = new Schema(new LinkedHashSet<>(Arrays.asList(
+            new Colonne("id", TypeColonne.INT),
+            new Colonne("name", TypeColonne.VARCHAR)
+        )));
         Ligne ligne = new Ligne(Arrays.asList(unInt, alice));
 
         OperandeColonne opColonne = new OperandeColonne("name");

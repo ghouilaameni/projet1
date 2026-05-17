@@ -6,6 +6,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.TypeColonne;
@@ -39,7 +40,7 @@ public class TestConditionComparaison {
             new OperandeValeur(new Valeur(TypeColonne.INT, 35))
         );
 
-        schema = new Schema(Arrays.asList(new Colonne("age", TypeColonne.INT)));
+        schema = new Schema(new LinkedHashSet<>(Arrays.asList(new Colonne("age", TypeColonne.INT))));
         ligne = new Ligne(Arrays.asList(new Valeur(TypeColonne.INT, 35)));
     }
 
@@ -59,7 +60,7 @@ public class TestConditionComparaison {
             OperateurComparaison.SUPERIEUR,
             new OperandeValeur(new Valeur(TypeColonne.VARCHAR, "Alice"))
         );
-        Schema schemaString = new Schema(Arrays.asList(new Colonne("nom", TypeColonne.VARCHAR)));
+        Schema schemaString = new Schema(new LinkedHashSet<>(Arrays.asList(new Colonne("nom", TypeColonne.VARCHAR))));
         Ligne ligneString = new Ligne(Arrays.asList(new Valeur(TypeColonne.VARCHAR, "Bob")));
         assertThat(conditionComparaisonString.evaluer(ligneString, schemaString), equalTo(true));
     }

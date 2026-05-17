@@ -3,6 +3,7 @@ package pi_doo.sgbd.modele;
 import java.util.List;
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.exception.ColonneInexistanteException;
 import pi_doo.sgbd.exception.ColonneDejaExistanteException;
@@ -19,7 +20,7 @@ public class Schema {
      * 
      * @param colonnes la liste des colonnes du schéma
      */
-    public Schema(List<Colonne> colonnes) {
+    public Schema(LinkedHashSet<Colonne> colonnes) {
         this.colonnes = new ArrayList<>();
         for (Colonne col : colonnes) {
             if (this.colonnes.contains(col)) {
@@ -80,7 +81,7 @@ public class Schema {
      * @return la liste des colonnes
      */
     public List<Colonne> getColonnes() {
-        return Collections.unmodifiableList(new ArrayList<>(this.colonnes));
+        return Collections.unmodifiableList(this.colonnes);
     }
 
     /**

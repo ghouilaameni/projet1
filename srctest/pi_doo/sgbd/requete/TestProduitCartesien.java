@@ -10,6 +10,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
@@ -29,30 +30,30 @@ public class TestProduitCartesien {
         TestProduitCartesien.table1 = new Table(
             "TableTest1",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("C1", TypeColonne.SERIAL),
                     new Colonne("C2", TypeColonne.VARCHAR)
-                )
+                ))
             )
         );
 
         TestProduitCartesien.table2 = new Table(
             "TableTest2",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("C3", TypeColonne.SERIAL),
                     new Colonne("C4", TypeColonne.INT)
-                )
+                ))
             )
         );
 
         TestProduitCartesien.table3 = new Table(
             "TableTest3",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("C5", TypeColonne.INT),
                     new Colonne("C6", TypeColonne.VARCHAR)
-                )
+                ))
             )
         );
 

@@ -2,6 +2,7 @@ package pi_doo.sgbd.requete;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Table;
 import pi_doo.sgbd.modele.Schema;
@@ -38,7 +39,7 @@ public class Projection {
         Schema schemaTable = table.getSchema();
 
         // Crée le schéma de la table result en ne gardant que les colonnes sélectionnées
-        List<Colonne> colonnesSchema = new ArrayList<>();
+        LinkedHashSet<Colonne> colonnesSchema = new LinkedHashSet<>();
         List<Integer> indexColonnesSelectionnees = new ArrayList<>();
 
         for (String idColonne : colonnesSelectionnees) {

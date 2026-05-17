@@ -11,6 +11,7 @@ import org.junit.Test;
 import java.util.Arrays;
 import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Base;
 import pi_doo.sgbd.modele.Table;
@@ -37,11 +38,11 @@ public class TestSelection {
         TestSelection.base.creerTable(
             "Table1",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("C1", TypeColonne.SERIAL),
                     new Colonne("C2", TypeColonne.VARCHAR),
                     new Colonne("C3", TypeColonne.INT)
-                )
+                ))
             )
         );
 
@@ -60,10 +61,10 @@ public class TestSelection {
         TestSelection.base.creerTable(
             "Table2",
             new Schema(
-                Arrays.asList(
+                new LinkedHashSet<>(Arrays.asList(
                     new Colonne("C4", TypeColonne.SERIAL),
                     new Colonne("C5", TypeColonne.VARCHAR)
-                )
+                ))
             )
         );
 

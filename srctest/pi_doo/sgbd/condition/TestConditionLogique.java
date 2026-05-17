@@ -5,6 +5,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 
 import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.TypeColonne;
@@ -37,7 +38,7 @@ public class TestConditionLogique {
             conditionComparaison2
         );
 
-        Schema schema = new Schema(Arrays.asList(new Colonne("age", TypeColonne.INT)));
+        Schema schema = new Schema(new LinkedHashSet<>(Arrays.asList(new Colonne("age", TypeColonne.INT))));
         Ligne ligne = new Ligne(Arrays.asList(new Valeur(TypeColonne.INT, 35)));
 
         assertThat(conditionLogiqueAnd.evaluer(ligne, schema), equalTo(true));
