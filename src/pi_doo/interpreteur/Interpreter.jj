@@ -23,6 +23,7 @@ PARSER_BEGIN(Interpreter)
 package pi_doo.interpreteur;
 
 import java.io.InputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -51,8 +52,10 @@ import pi_doo.sgbd.exception.SGBDException;
 import pi_doo.sgbd.exception.InterpreteurException;
 
 public class Interpreter {
+    private static final String NOM_FICHIER_SER = "mabase.ser";
     private Base base;
     private boolean exited = false;
+
 
     public Interpreter(Base base, InputStream stream) {
         this(stream);
@@ -72,15 +75,14 @@ public class Interpreter {
         }
         Interpreter.affichageDebut();
         if (args.length == 0) {
-             Base base;
-             File fichier = new java.io.File("mabase.ser");
-             if (fichier.exists()) {
-                 base = Base.charger("mabase.ser");
-                 System.out.println("> Base chargée depuis mabase.ser");
-               } else {
-                   base = new Base("mabase");
-             }
-             Interpreter parser = new Interpreter(base, System.in);
+            Base base;
+            if (new File(NOM_FICHIER_SER).exists()) {
+                base = Base.charger(NOM_FICHIER_SER);
+                System.out.println("> Base chargée depuis "+NOM_FICHIER_SER);
+            } else {
+                base = new Base("mabase");
+            }
+            Interpreter parser = new Interpreter(base, System.in);
             while (!parser.exited) {
                 try {
                     parser.Start();
@@ -408,7 +410,8 @@ void commandeExit() :
     <EXIT>
     {
         System.out.println("> Au revoir !");
-        this.base.sauvegarder("mabase.ser");
+        this.exited = true;
+        this.base.sauvegarder(Interpreter.NOM_FICHIER_SER);
         System.exit(0);
     }
 }
