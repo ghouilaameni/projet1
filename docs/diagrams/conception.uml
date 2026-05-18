@@ -112,7 +112,7 @@ package modele {
         +toString() : String
     }
 
-    enum TypeColonne{
+    enum TypeColonne implements Serializable{
         VARCHAR
         INT
         SERIAL
