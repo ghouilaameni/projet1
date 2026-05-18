@@ -48,7 +48,6 @@ package modele {
         -colonnesValides(colonnes : List<String>) : boolean
         -ligneValide(ligne : Ligne) : boolean
         {static} -genererIndexSerial(idColonne : String) : Valeur
-        {static} -genererIndexSerial(idColonne : String) : Valeur
         -genererLigne(colonnes : List<String>, valeurs : List<Valeur>) : Ligne
         +insererLigne(colonnes : List<String>, valeurs : List<Valeur>) : void
         +insererLignes(lignes : List<Ligne>) : void
