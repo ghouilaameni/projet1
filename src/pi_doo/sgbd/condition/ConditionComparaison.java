@@ -43,6 +43,13 @@ public class ConditionComparaison implements Condition{
         return comparer(valGauche, valDroite);
     }
 
+    /**
+     * Vérifie si les types de deux colonnes sont compatibles pour la comparaison
+     * 
+     * @param typeA le type de la première colonne
+     * @param typeB le type de la deuxième colonne
+     * @return true si les types sont compatibles, false sinon
+     */
     private boolean typesCompatibles(TypeColonne typeA, TypeColonne typeB) {
         if (typeA.equals(typeB)) {
             return true;
@@ -51,7 +58,13 @@ public class ConditionComparaison implements Condition{
         boolean condB = typeB.equals(TypeColonne.INT) || typeB.equals(TypeColonne.SERIAL);
         return condA && condB;
     }
-
+    /**
+     * Gère la comparaison de deux valeurs de type chaîne de caractères.
+     * 
+     * @param a la première valeur
+     * @param b la deuxième valeur
+     * @return true si la comparaison est vraie, false sinon
+     */
     private boolean gestionComparaisonString(Valeur a, Valeur b) {
         int comparaison = a.getString().compareTo(b.getString());
         return switch (operateur) {
@@ -62,6 +75,13 @@ public class ConditionComparaison implements Condition{
         };
     }
 
+    /**
+     * Gère la comparaison de deux valeurs de type entier.
+     * 
+     * @param a la première valeur
+     * @param b la deuxième valeur
+     * @return true si la comparaison est vraie, false sinon
+     */
     private boolean gestionComparaisonInt(Valeur a, Valeur b) {
         int valA = a.getInt();
         int valB = b.getInt();
