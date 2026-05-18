@@ -47,6 +47,7 @@ import pi_doo.sgbd.condition.OperateurLogique;
 import pi_doo.sgbd.condition.OperandeColonne;
 import pi_doo.sgbd.condition.OperandeValeur;
 import pi_doo.sgbd.exception.SGBDException;
+import pi_doo.sgbd.exception.InterpreteurException;
 
 public class Interpreter {
     private Base base;
