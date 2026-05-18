@@ -13,6 +13,7 @@ import pi_doo.sgbd.exception.ColonneInexistanteException;
  * Représente le schéma d'une table, définissant les colonnes et leurs types
  */
 public class Schema implements Serializable {
+    /** La liste des colonnes du schéma */
     private List<Colonne> colonnes;
 
     /**

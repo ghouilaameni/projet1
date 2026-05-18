@@ -5,6 +5,8 @@ package pi_doo.sgbd.exception ;
  */
 public class ColonneDejaExistanteException extends TableException {
     /**
+     * Constructeur de l'exception de colonne déjà existante
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public ColonneDejaExistanteException(String message) {

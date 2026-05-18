@@ -6,6 +6,8 @@ package pi_doo.sgbd.exception;
  */
 public class TableDejaExistanteException extends TableException {
     /**
+     * Constructeur de l'exception de table déjà existante
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public TableDejaExistanteException(String message) {

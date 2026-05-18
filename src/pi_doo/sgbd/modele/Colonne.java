@@ -6,15 +6,16 @@ import java.io.Serializable;
  * Classe Colonne representant une colonne dans le schéma d'une table
  */
 public class Colonne implements Serializable {
-    private static final long serialVersionUID = 1L;
+    /** L'identifiant de la colonne */
     private String idColonne;
+    /** Le type de la colonne */
     private TypeColonne typeColonne;
 
     /**
      * Constructeur de la classe Colonne
      * 
-     * @param idColonne
-     * @param typeColonne
+     * @param idColonne l'identifiant de la colonne
+     * @param typeColonne le type de la colonne
      */
     public Colonne(String idColonne, TypeColonne typeColonne) {
         this.idColonne = idColonne;

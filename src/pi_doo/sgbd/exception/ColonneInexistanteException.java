@@ -5,6 +5,8 @@ package pi_doo.sgbd.exception;
  */
 public class ColonneInexistanteException extends ModelException {
     /**
+     * Constructeur de l'exception de colonne inexistante
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public ColonneInexistanteException(String message) {

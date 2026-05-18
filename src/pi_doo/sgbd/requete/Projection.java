@@ -27,9 +27,8 @@ public class Projection {
     /**
      * Projette les lignes d'une table spécifique de la base de données en fonction d'une liste de colonnes
      * 
-     * @param lignes la liste des lignes à projeter
-     * @param schema le schéma de la table
-     * @param colonnes la liste des noms de colonnes à projeter
+     * @param table la table à projeter
+     * @param colonnesSelectionnees la liste des noms de colonnes à projeter
      * @return la liste des lignes projetées
      */
     public static Table projeter(Table table, List<String> colonnesSelectionnees) {

@@ -18,11 +18,15 @@ import pi_doo.sgbd.exception.NombreValeursInvalideException;
  * Représente une table dans la base de données, avec un identifiant, un schéma et une liste de lignes.
  */
 public class Table implements Serializable {
-    private static final long serialVersionUID = 1L;
+    /** Compteur global pour générer des valeurs uniques pour les colonnes SERIAL */
     private static int compteurSerialGlobal = 1;
+    /** L'identifiant de la table */
     private String idTable;
+    /** Le schéma de la table, définissant les colonnes et leurs types */
     private Schema schema;
+    /** La liste des lignes de la table */
     private List<Ligne> lignes;
+    /** Relie chaque colonne de type SERIAL à son compteur actuel */
     private Map<String, Integer> compteursSerial; // Relie chaque colonne de type SERIAL à son compteur actuel
     private static final int MIN_LONGUEUR_TO_STRING = 15;
 

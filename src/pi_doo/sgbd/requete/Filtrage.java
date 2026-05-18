@@ -14,7 +14,7 @@ public class Filtrage {
     /**
      * Filtre les lignes d'une table spécifique de la base de données en fonction d'une condition
      * 
-     * @param idTable l'identifiant de la table
+     * @param table la table à filtrer
      * @param condition la condition pour sélectionner les lignes à filtrer
      * @return la liste des lignes filtrées
      */

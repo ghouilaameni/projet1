@@ -6,6 +6,8 @@ package pi_doo.sgbd.exception;
  */
 public class TableException extends ModelException {
     /**
+     * Constructeur de l'exception de table
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public TableException(String message) {

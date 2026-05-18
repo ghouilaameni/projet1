@@ -23,8 +23,9 @@ import pi_doo.sgbd.requete.Selection;
  * Représente une base de données contenant plusieurs tables.
  */
 public class Base implements Serializable {
-    private static final long serialVersionUID = 1L;
+    /** Le nom de la base de données */
     private String nom;
+    /** La map des tables de la base */
     private Map<String, Table> tables;
 
     /**
@@ -129,6 +130,7 @@ public class Base implements Serializable {
      * 
      * @param idTable l'identifiant de la table
      * @param condition la condition pour sélectionner les lignes à supprimer
+     * @return le nombre de lignes supprimées
      * @throws TableInexistanteException si la table n'existe pas dans la base de données
      */
     public int supprimerLignes(String idTable, Condition condition) {

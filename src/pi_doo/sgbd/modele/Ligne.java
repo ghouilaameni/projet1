@@ -11,7 +11,7 @@ import pi_doo.sgbd.exception.IndexHorsLimitesException;
  * Représente une ligne d'une table, contenant une liste de valeurs correspondant aux colonnes du schéma
  */
 public class Ligne implements Serializable {
-    private static final long serialVersionUID = 1L;
+    /** La liste des valeurs de la ligne */
     private List<Valeur> valeurs;
 
     /**

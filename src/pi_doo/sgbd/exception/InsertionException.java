@@ -5,6 +5,8 @@ package pi_doo.sgbd.exception;
  */
 public class InsertionException extends LigneException {
     /**
+     * Constructeur de l'exception d'insertion
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public InsertionException(String message) {

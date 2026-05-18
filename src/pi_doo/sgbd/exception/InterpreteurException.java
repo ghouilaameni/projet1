@@ -6,8 +6,10 @@ package pi_doo.sgbd.exception;
  */
 public class InterpreteurException extends RuntimeException {
     /**
-    * @param message Le message d'erreur à afficher lorsque l'exception est levée.
-    */
+     * Constructeur de l'exception d'interprétation
+     * 
+     * @param message Le message d'erreur à afficher lorsque l'exception est levée.
+     */
     public InterpreteurException(String message) {
         super(message);
     }

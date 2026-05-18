@@ -6,6 +6,8 @@ package pi_doo.sgbd.exception;
  */
 public class NombreValeursInvalideException extends LigneException {
     /**
+     * Constructeur de l'exception de nombre de valeurs invalide
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public NombreValeursInvalideException(String message) {

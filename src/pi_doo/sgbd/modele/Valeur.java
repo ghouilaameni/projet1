@@ -9,8 +9,9 @@ import pi_doo.sgbd.exception.TypeIncompatibleException;
  * Une valeur est associée à un type de colonne et contient un objet Java brut.
  */
 public class Valeur implements Serializable {
-    private static final long serialVersionUID = 1L;
+    /** Le type de la valeur */
     private TypeColonne type;
+    /** L'objet Java brut représentant la valeur */
     private Object valeur;
 
     /**

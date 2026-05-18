@@ -6,10 +6,10 @@ import java.io.Serializable;
  * Représente les types de colonnes possibles.
  */
 public enum TypeColonne implements Serializable {
-    /* Type de colonne chaîne de caractères */
+    /** Type de colonne chaîne de caractères */
     VARCHAR,
-    /* Type de colonne entier */
+    /** Type de colonne entier */
     INT,
-    /* Type de colonne séquentielle */
+    /** Type de colonne séquentielle */
     SERIAL
 }

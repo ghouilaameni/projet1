@@ -6,6 +6,8 @@ package pi_doo.sgbd.exception;
  */
 public class TypeIncompatibleException extends LigneException {
     /**
+     * Constructeur de l'exception de type incompatible
+     * 
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */
     public TypeIncompatibleException(String message) {

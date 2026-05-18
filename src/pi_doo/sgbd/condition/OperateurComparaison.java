@@ -4,10 +4,10 @@ package pi_doo.sgbd.condition;
  * Énumération représentant les opérateurs de comparaison
  */
 public enum OperateurComparaison {
-    /* Opérateur d'égalité */
+    /** Opérateur d'égalité */
     EGAL,
-    /* Opérateur de supériorité */
+    /** Opérateur de supériorité */
     SUPERIEUR,
-    /* Opérateur d'inferiorité */
+    /** Opérateur d'inferiorité */
     INFERIEUR
 }
