@@ -1,17 +1,17 @@
 package pi_doo.sgbd.modele;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Collections;
-import java.util.Iterator;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
+import pi_doo.sgbd.exception.InsertionException;
 import pi_doo.sgbd.exception.LigneException;
 import pi_doo.sgbd.exception.NombreValeursInvalideException;
-import pi_doo.sgbd.exception.InsertionException;
 
 /**
  * Représente une table dans la base de données, avec un identifiant, un schéma et une liste de lignes.
@@ -214,10 +214,21 @@ public class Table{
         return this.idTable;
     }
 
+    /**
+     * Retourne une ligne spécifique de la table
+     * 
+     * @param index l'index de la ligne à retourner
+     * @return la ligne à l'index donné
+     */
     private String formatString(String s) {
         return s + " ".repeat(Math.max(0, Table.MIN_LONGUEUR_TO_STRING - s.length()));
     }
 
+    /**
+     * Retourne une représentation textuelle de la table, avec son schéma et ses lignes
+     * 
+     * @return une chaîne de caractères représentant la table
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

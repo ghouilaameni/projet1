@@ -5,7 +5,6 @@ package pi_doo.sgbd.exception;
  * Par exemple, lors de l'exécution d'une commande CREATE TABLE avec un nom de table déjà utilisé.
  */
 public class TableDejaExistanteException extends TableException {
-    
     /**
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */

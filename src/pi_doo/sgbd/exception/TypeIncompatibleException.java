@@ -5,7 +5,6 @@ package pi_doo.sgbd.exception;
  * Par exemple, lors de l'évaluation d'une condition ou de l'insertion de données dans une colonne avec un type incompatible.
  */
 public class TypeIncompatibleException extends LigneException {
-    
     /**
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */

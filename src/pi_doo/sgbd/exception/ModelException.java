@@ -5,7 +5,6 @@ package pi_doo.sgbd.exception;
  * Toutes les exceptions spécifiques au modèle devraient hériter de cette classe.
  */
 public class ModelException extends SGBDException {
-    
     /**
      * @param message Le message d'erreur à afficher lorsque l'exception est levée.
      */

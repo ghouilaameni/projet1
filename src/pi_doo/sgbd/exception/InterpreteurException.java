@@ -5,7 +5,6 @@ package pi_doo.sgbd.exception;
  * Par exemple, lorsque la syntaxe de la requête est incorrecte ou lorsque des éléments référencés dans la requête n'existent pas.
  */
 public class InterpreteurException extends RuntimeException {
-
     /**
     * @param message Le message d'erreur à afficher lorsque l'exception est levée.
     */
