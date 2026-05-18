@@ -394,12 +394,13 @@ void commandeDrop() :
 {Token tableName;}
 {
     <DROP> tableName=<ID>
-    {  try{
+    {  
+        try {
             this.base.supprimerTable(tableName.image);
             System.out.println(String.format("> Table %s supprimée.", tableName.image));
         } catch (SGBDException e) {
             System.out.println(e.getMessage());
-    }
+        }
     }
 }
 
