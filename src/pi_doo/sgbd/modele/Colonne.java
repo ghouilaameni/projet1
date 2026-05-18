@@ -36,13 +36,6 @@ public class Colonne {
         return this.typeColonne;
     }
 
-    /**
-     * Méthode pour afficher les informations de la colonne
-     */
-    public void afficher() {
-        System.out.println(String.format("Colonne: %s Type: %s", this.idColonne, this.typeColonne));
-    }
-
     @Override
     public boolean equals(Object o) {
         if (o == null || this.getClass() != o.getClass()) {

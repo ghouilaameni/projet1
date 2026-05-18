@@ -20,51 +20,59 @@ condition.ConditionLogique --> condition.OperateurLogique
 
 package modele {
     class Base {
+        -nom : String
         -tables : Map<String, Table>
 
-        +Base()
-        +getTable(idTable : String) : Table
+        +Base(String nom)
+        +getTable(nomTable : String) : Table
         +getTables() : List<Table>
         +listerTables() : List<String>
         +contientTable(idTable : String) : boolean
         +creerTable(idTable : String, schema : Schema) : Table
         +supprimerTable(idTable : String) : void
-        +inserer(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
-        +supprimer(idTable : String, condition : Condition) : int
-        +produitCartesien(Map<String, Table>) : Table
-        +filtrer(lignes : List<Ligne>, schema : Schema, condition : Condition) : List<Ligne>
-        +projeter(lignes : List<Ligne>, schema : Schema, colonnes : List<String>) : List<Ligne>
-        +afficher() : void
+        +insererLigne(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
+        +supprimerLignes(idTable : String, condition Condition) : int
+        +selectionner(aliasNomTables : LinkedHashMap<String, String>, colonnesSelectionnees : List<String>, condition : Condition) : Table
+        +toString() : String
     }
 
     class Table {
+        {static} -compteurSerialGlobal : int = 1
         -idTable : String
         -schema : Schema
         -lignes : List<Ligne>
         -compteursSerial : Map<String, Integer>
+        {static} -MIN_LONGUEUR_TO_STRING : int = 15
 
         +Table(idTable : String, schema : Schema)
-        -verifierColonnesInsertion(colonnes : List<String>) : boolean
+        -colonnesValides(colonnes : List<String>) : boolean
         -ligneValide(ligne : Ligne) : boolean
-        +inserer(colonnes : List<String>, valeurs : List<Valeur>) : void
-        -genererIndexSerial(idColonne : String) : Valeur
+        {static} -genererIndexSerial(idColonne : String) : Valeur
+        {static} -genererIndexSerial(idColonne : String) : Valeur
         -genererLigne(colonnes : List<String>, valeurs : List<Valeur>) : Ligne
-        +supprimer(condition : Condition) : int
+        +insererLigne(colonnes : List<String>, valeurs : List<Valeur>) : void
+        +insererLignes(lignes : List<Ligne>) : void
+        +supprimerToutesLignes() : int
+        +supprimerLignes(condition : Condition) : int
         +getSchema() : Schema
         +getLignes() : List<Ligne>
-        +afficher() : void
         +getIdTable() : String
+        -formatString(s : String) : String
+        +toString() : String
     }
 
     class Schema {
-        -colonnes : LinkedHashMap<String, Colonnes>
+        -colonnes : List<Colonne>
 
-        +Schema(colonnes : List<Colonne>)
+        +Schema(colonnes : LinkedHashSet<Colonne>)
         +getIndexColonne(idColonne : String) : int
         +contientColonne(idColonne : String) : boolean
         +getColonne(idColonne : String) : Colonne
         +getColonnes() : List<Colonne>
         +valeurValide(idColonne : String, valeur : Valeur) : boolean
+        +equals(o : Object) : boolean
+        +hashCode() : int
+        +toString() : String
     }
 
     class Colonne {
@@ -74,7 +82,9 @@ package modele {
         +Colonne(idColonne : String, type : TypeColonne)
         +getIdColonne() : String
         +getTypeColonne() : TypeColonne
-        +afficher() : void
+        +equals(o : Object) : boolean
+        +hashCode() : int
+        +toString() : String
     }
 
     class Ligne {
@@ -83,7 +93,9 @@ package modele {
         +Ligne(valeurs : List<Valeur>)
         +getValeur(index : int) : Valeur
         +getValeurs() : List<Valeur>
-        +afficher() : void
+        +equals(o : Object) : boolean
+        +hashCode() : int
+        +toString() : String
     }
 
     class Valeur {
@@ -94,7 +106,10 @@ package modele {
         +getValeur() : Object
         +getInt() : int
         +getString() : String
-        +getTypeColonne() : TypeColonne
+        +getType() : TypeColonne
+        +equals(o : Object) : boolean
+        +hashCode() : int
+        +toString() : String
     }
 
     enum TypeColonne{
@@ -125,7 +140,10 @@ package condition {
 
         +ConditionComparaison(gauche : Operande, droite : Operande, operateur : OperateurComparaison)
         +evaluer(ligne : Ligne, schema : Schema) : boolean
-        -comparer(a : Valeur, b : Valeur) : boolean
+        -typesCompatibles(typeA : TypeColonne, typeB : TypeColonne ) : boolean
+        -gestionComparaisonString(a : Valeur, b : Valeur)
+        -gestionComparaisonInt(a : Valeur, b : Valeur)
+        +comparer(a : Valeur, b : Valeur) : boolean
 }
 
     enum OperateurLogique {
@@ -169,10 +187,32 @@ package exception {
     class LigneException extends ModeleException {}
     class InsertionException extends LigneException {}
     class NombreValeursInvalideException extends InsertionException {}
-    class ValeurInvalideException extends LigneException {}
     class TypeIncompatibleException extends LigneException {}
     class IndexHorsLimitesException extends LigneException {}
     class ConditionInvalideException extends ModeleException {}
+    class InterpreteurException extends RuntimeException{}
+    class SelectionException extends SGBDException{}
+}
+
+package requete {
+    class Filtrage {
+        {static} +filtrer(table : Table, condition : Condition) : Table
+    }
+
+    class ProduitCartesien {
+        {static} -combinerLignesTables(tablesEntries : List<Map.Entry<String, Table>>) : List<Ligne>
+        {static} +produitCartesien(tables : LinkedHashMap<String, Table>) : Table
+    }
+
+    class Projection {
+        {static} -colonnesValides(schema : Schema, colonnesSelectionnees : List<String>) : boolean
+        {static} -projeter(table Table, colonnesSelectionnees : List<String>) : Table
+    }
+
+    class Selection {
+        {static} -getAliasTables(base : Base, aliasNomTables LinkedHashMap<String, String>) : LinkedHashMap<String, Table>
+        {static} +selectionner(base Base, aliasNomTables : LinkedHashMap<String, String>) : Table
+    }
 }
 
 @enduml

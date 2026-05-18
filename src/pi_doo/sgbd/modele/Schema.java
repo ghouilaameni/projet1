@@ -12,7 +12,6 @@ import pi_doo.sgbd.exception.ColonneInexistanteException;
  * Représente le schéma d'une table, définissant les colonnes et leurs types
  */
 public class Schema {
-    //TODO Changer en Collection et faire des Set
     private List<Colonne> colonnes;
 
     /**
@@ -95,16 +94,6 @@ public class Schema {
     public boolean valeurValide(String idColonne, Valeur valeur)  {
         Colonne colonne = this.getColonne(idColonne);
         return colonne.getTypeColonne().equals(valeur.getType());
-    }
-
-    /**
-     * Affiche les détails du schéma, y compris les colonnes et leurs types
-     */
-    public void afficher() {
-        System.out.println("Schéma:");
-        for (Colonne c : this.colonnes) {
-            c.afficher();
-        }
     }
 
     /**

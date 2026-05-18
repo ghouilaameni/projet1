@@ -45,18 +45,6 @@ public class Ligne {
     }
 
     /**
-     * Affiche les détails de la ligne, y compris les valeurs de chaque colonne
-     */
-    public void afficher() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Ligne: ");
-        for (Valeur v : this.valeurs) {
-            sb.append(v.getValeur()).append(" ");
-        }
-        System.out.println(sb.toString());
-    }
-
-    /**
      * Vérifie si deux lignes sont égales
      * 
      * @param o l'objet à comparer
