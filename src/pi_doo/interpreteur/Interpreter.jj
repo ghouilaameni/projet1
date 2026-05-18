@@ -148,7 +148,7 @@ Colonne colonne() :
 
 LinkedHashSet<Colonne> setColonnes() :
 {
-    LinkedHashSet<Colonne> colonnes = new LinkedHashSet<>();
+    LinkedHashSet<Colonne> colonnes = new LinkedHashSet<Colonne>();
     Colonne col;
 }
 {
@@ -162,7 +162,7 @@ LinkedHashSet<Colonne> setColonnes() :
 List<String> listeNomColonnes() :
 {
     Token t;
-    List<String> noms = new ArrayList<>();
+    List<String> noms = new ArrayList<String>();
 }
 {
     t=<ID> {noms.add(t.image);}
@@ -186,7 +186,7 @@ Valeur valeur() :
 List<Valeur> listeValeurs() :
 {
     Token t;
-    List<Valeur> valeurs = new ArrayList<>();
+    List<Valeur> valeurs = new ArrayList<Valeur>();
     Valeur val;
 }
 {
@@ -249,8 +249,8 @@ void commandeCreate() :
 void commandeInsert() :
 {
     Token tableName;
-    List<String> listeColonnes = new ArrayList<>();
-    List<Valeur> listeValeurs = new ArrayList<>();
+    List<String> listeColonnes = new ArrayList<String>();
+    List<Valeur> listeValeurs = new ArrayList<Valeur>();
 }
 {
     <INSERT> tableName=<ID> <PARENG> listeColonnes = listeNomColonnes() <PAREND>
@@ -314,7 +314,7 @@ Condition expressionLogique() :
 
 LinkedHashMap<String, String> aliasTables() :
 {
-    LinkedHashMap<String, String> alias = new LinkedHashMap<>();
+    LinkedHashMap<String, String> alias = new LinkedHashMap<String, String>();
     Token nomTable, aliasTable;
 }
 {
