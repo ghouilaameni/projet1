@@ -1,5 +1,6 @@
 package pi_doo.sgbd.modele;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -11,7 +12,8 @@ import pi_doo.sgbd.exception.ColonneInexistanteException;
 /**
  * Représente le schéma d'une table, définissant les colonnes et leurs types
  */
-public class Schema {
+public class Schema implements Serializable {
+    private static final long serialVersionUID = 1L;
     //TODO Changer en Collection et faire des Set
     private List<Colonne> colonnes;
 

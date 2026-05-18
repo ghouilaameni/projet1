@@ -1,5 +1,11 @@
 package pi_doo.sgbd.modele;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -7,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import pi_doo.sgbd.condition.Condition;
+import pi_doo.sgbd.exception.PersistanceException;
 import pi_doo.sgbd.exception.SelectionException;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.TableInexistanteException;
@@ -15,7 +22,8 @@ import pi_doo.sgbd.requete.Selection;
 /**
  * Représente une base de données contenant plusieurs tables.
  */
-public class Base{
+public class Base implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String nom;
     private Map<String, Table> tables;
 
@@ -141,6 +149,35 @@ public class Base{
      */
     public Table selectionner(LinkedHashMap<String, String> aliasNomTables, List<String> colonnesSelectionnees, Condition condition) {
         return Selection.selectionner(this, aliasNomTables, colonnesSelectionnees, condition);
+    }
+
+    /**
+     * Sauvegarde la base de données dans un fichier via la sérialisation Java.
+     *
+     * @param chemin le chemin du fichier de sauvegarde
+     * @throws PersistanceException en cas d'erreur d'entrée/sortie
+     */
+    public void sauvegarder(String chemin) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(chemin))) {
+            oos.writeObject(this);
+        } catch (IOException e) {
+            throw new PersistanceException("Erreur lors de la sauvegarde de la base : " + chemin, e);
+        }
+    }
+
+    /**
+     * Charge une base de données depuis un fichier sérialisé.
+     *
+     * @param chemin le chemin du fichier à charger
+     * @return la base de données désérialisée
+     * @throws PersistanceException en cas d'erreur d'entrée/sortie ou de classe introuvable
+     */
+    public static Base charger(String chemin) {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(chemin))) {
+            return (Base) ois.readObject();
+        } catch (IOException | ClassNotFoundException e) {
+            throw new PersistanceException("Erreur lors du chargement de la base : " + chemin, e);
+        }
     }
 
     @Override

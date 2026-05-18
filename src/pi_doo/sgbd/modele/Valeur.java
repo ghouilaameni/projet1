@@ -1,12 +1,15 @@
 package pi_doo.sgbd.modele;
 
+import java.io.Serializable;
+
 import pi_doo.sgbd.exception.TypeIncompatibleException;
 
 /**
  * Représente une valeur typée stockée dans une ligne.
  * Une valeur est associée à un type de colonne et contient un objet Java brut.
  */
-public class Valeur {
+public class Valeur implements Serializable {
+    private static final long serialVersionUID = 1L;
     private TypeColonne type;
     private Object valeur;
 
