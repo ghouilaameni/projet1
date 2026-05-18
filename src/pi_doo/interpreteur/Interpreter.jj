@@ -52,7 +52,7 @@ import pi_doo.sgbd.exception.SGBDException;
 import pi_doo.sgbd.exception.InterpreteurException;
 
 public class Interpreter {
-    private static final String NOM_FICHIER_SER = "mabase.ser";
+    private static String nomBase;
     private Base base;
     private boolean exited = false;
 
@@ -65,22 +65,27 @@ public class Interpreter {
     private static void affichageDebut(){
         System.out.println("RESULTATS D'EXECUTION :");
         System.out.println("-----------------------");
-        System.out.println("Student Gotham Bat Database v19.39 - Connecté à mabase");
+        System.out.println("Student Gotham Bat Database v19.39 - Connecté à " + Interpreter.nomBase);
         System.out.println("Tapez vos commandes SQL terminées par ';' (ou 'exit;' pour quitter)");
     }
 
     public static void main(String[] args) {
-        if (args.length > 0) {
-            throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter < <fichier> || make run FILE=<fichier>");
+        if (args.length > 1) {
+            throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter <nom_base> [< <fichier>]");
         }
-        Interpreter.affichageDebut();
         if (args.length == 0) {
+            System.out.println("Usage: java pi_doo.interpreteur.Interpreter <nom_base> [< <fichier>]");
+            System.exit(1);
+        }
+        else if (args.length == 1) {
+            Interpreter.nomBase = args[0];
+            Interpreter.affichageDebut();
             Base base;
-            if (new File(NOM_FICHIER_SER).exists()) {
-                base = Base.charger(NOM_FICHIER_SER);
-                System.out.println("> Base chargée depuis "+NOM_FICHIER_SER);
+            if (new File(Interpreter.nomBase+".ser").exists()) {
+                base = Base.charger(Interpreter.nomBase+".ser");
+                System.out.println("> Base chargée depuis "+Interpreter.nomBase+".ser");
             } else {
-                base = new Base("mabase");
+                base = new Base(Interpreter.nomBase);
             }
             Interpreter parser = new Interpreter(base, System.in);
             while (!parser.exited) {
@@ -411,7 +416,7 @@ void commandeExit() :
     {
         System.out.println("> Au revoir !");
         this.exited = true;
-        this.base.sauvegarder(Interpreter.NOM_FICHIER_SER);
+        this.base.sauvegarder(Interpreter.nomBase + ".ser");
         System.exit(0);
     }
 }
