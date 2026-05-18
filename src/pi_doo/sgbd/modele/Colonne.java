@@ -1,9 +1,12 @@
 package pi_doo.sgbd.modele;
 
+import java.io.Serializable;
+
 /**
  * Classe Colonne representant une colonne dans le schéma d'une table
  */
-public class Colonne {
+public class Colonne implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String idColonne;
     private TypeColonne typeColonne;
 

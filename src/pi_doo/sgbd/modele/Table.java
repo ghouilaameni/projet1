@@ -1,5 +1,6 @@
 package pi_doo.sgbd.modele;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,7 +17,8 @@ import pi_doo.sgbd.exception.NombreValeursInvalideException;
 /**
  * Représente une table dans la base de données, avec un identifiant, un schéma et une liste de lignes.
  */
-public class Table{
+public class Table implements Serializable {
+    private static final long serialVersionUID = 1L;
     private static int compteurSerialGlobal = 1;
     private String idTable;
     private Schema schema;

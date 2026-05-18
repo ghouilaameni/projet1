@@ -26,11 +26,11 @@ public class ConditionLogique implements Condition {
     }
 
     /**
-     * Évalue la condition logique sur une ligne et un schéma
+     * Évalue la condition logique en retournant un booléen.
      * 
-     * @param ligne la ligne sur laquelle évaluer la condition
-     * @param schema le schéma sur lequel évaluer la condition
-     * @return true si la condition est vérifiée, false sinon
+     * @param ligne  La ligne de données utilisée pour l'évaluation.
+     * @param schema  Le schéma de la table utilisée pour l'évaluation.
+     * @return Le résultat de l'évaluation de la condition logique.
      */
     public boolean evaluer(Ligne ligne, Schema schema) {
         boolean valGauche = this.gauche.evaluer(ligne, schema);

@@ -27,7 +27,10 @@ import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.NombreValeursInvalideException;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
 import pi_doo.sgbd.exception.LigneException;
+import pi_doo.sgbd.exception.PersistanceException;
 import pi_doo.sgbd.exception.TableException;
+
+import java.io.File;
 
 public class TestBase {
     private static LinkedHashSet<Colonne> setColonnes1;
@@ -176,5 +179,43 @@ public class TestBase {
                 new Valeur(TypeColonne.VARCHAR, "Test")
             )
         );
+    }
+
+    @Test
+    public void testSauvegarderCharger() throws Exception {
+        Base base2 = new Base("TestPersistance");
+        base2.creerTable("TableTest", new Schema(TestBase.setColonnes2));
+        base2.insererLigne(
+            "TableTest",
+            Arrays.asList("ColonneTest3", "ColonneTest4"),
+            Arrays.asList(new Valeur(TypeColonne.INT, 42), new Valeur(TypeColonne.VARCHAR, "Alice"))
+        );
+        base2.insererLigne(
+            "TableTest",
+            Arrays.asList("ColonneTest3", "ColonneTest4"),
+            Arrays.asList(new Valeur(TypeColonne.INT, 99), new Valeur(TypeColonne.VARCHAR, "Bob"))
+        );
+
+        File fichier = File.createTempFile("base_test", ".ser");
+        fichier.deleteOnExit();
+
+        base2.sauvegarder(fichier.getAbsolutePath());
+        Base chargee = Base.charger(fichier.getAbsolutePath());
+
+        assertThat(chargee.contientTable("TableTest"), is(true));
+        Table table = chargee.getTable("TableTest");
+        assertThat(table.getLignes(), hasSize(2));
+        assertThat(table.getSchema().getColonnes(), hasSize(2));
+        assertThat(table.getLignes().get(0).getValeurs(), equalTo(
+            Arrays.asList(new Valeur(TypeColonne.INT, 42), new Valeur(TypeColonne.VARCHAR, "Alice"))
+        ));
+        assertThat(table.getLignes().get(1).getValeurs(), equalTo(
+            Arrays.asList(new Valeur(TypeColonne.INT, 99), new Valeur(TypeColonne.VARCHAR, "Bob"))
+        ));
+    }
+
+    @Test(expected=PersistanceException.class)
+    public void testChargerFichierInexistant() {
+        Base.charger("/tmp/fichier_inexistant_xyz.ser");
     }
 }

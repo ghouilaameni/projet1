@@ -23,9 +23,11 @@ PARSER_BEGIN(Interpreter)
 package pi_doo.interpreteur;
 
 import java.io.InputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -50,8 +52,10 @@ import pi_doo.sgbd.exception.SGBDException;
 import pi_doo.sgbd.exception.InterpreteurException;
 
 public class Interpreter {
+    private static final String NOM_FICHIER_SER = "mabase.ser";
     private Base base;
     private boolean exited = false;
+
 
     public Interpreter(Base base, InputStream stream) {
         this(stream);
@@ -71,7 +75,14 @@ public class Interpreter {
         }
         Interpreter.affichageDebut();
         if (args.length == 0) {
-            Interpreter parser = new Interpreter(new Base("mabase"), System.in);
+            Base base;
+            if (new File(NOM_FICHIER_SER).exists()) {
+                base = Base.charger(NOM_FICHIER_SER);
+                System.out.println("> Base chargée depuis "+NOM_FICHIER_SER);
+            } else {
+                base = new Base("mabase");
+            }
+            Interpreter parser = new Interpreter(base, System.in);
             while (!parser.exited) {
                 try {
                     parser.Start();
@@ -148,7 +159,7 @@ Colonne colonne() :
 
 LinkedHashSet<Colonne> setColonnes() :
 {
-    LinkedHashSet<Colonne> colonnes = new LinkedHashSet<>();
+    LinkedHashSet<Colonne> colonnes = new LinkedHashSet<Colonne>();
     Colonne col;
 }
 {
@@ -162,7 +173,7 @@ LinkedHashSet<Colonne> setColonnes() :
 List<String> listeNomColonnes() :
 {
     Token t;
-    List<String> noms = new ArrayList<>();
+    List<String> noms = new ArrayList<String>();
 }
 {
     t=<ID> {noms.add(t.image);}
@@ -186,7 +197,7 @@ Valeur valeur() :
 List<Valeur> listeValeurs() :
 {
     Token t;
-    List<Valeur> valeurs = new ArrayList<>();
+    List<Valeur> valeurs = new ArrayList<Valeur>();
     Valeur val;
 }
 {
@@ -249,8 +260,8 @@ void commandeCreate() :
 void commandeInsert() :
 {
     Token tableName;
-    List<String> listeColonnes = new ArrayList<>();
-    List<Valeur> listeValeurs = new ArrayList<>();
+    List<String> listeColonnes = new ArrayList<String>();
+    List<Valeur> listeValeurs = new ArrayList<Valeur>();
 }
 {
     <INSERT> tableName=<ID> <PARENG> listeColonnes = listeNomColonnes() <PAREND>
@@ -314,7 +325,7 @@ Condition expressionLogique() :
 
 LinkedHashMap<String, String> aliasTables() :
 {
-    LinkedHashMap<String, String> alias = new LinkedHashMap<>();
+    LinkedHashMap<String, String> alias = new LinkedHashMap<String, String>();
     Token nomTable, aliasTable;
 }
 {
@@ -399,6 +410,8 @@ void commandeExit() :
     <EXIT>
     {
         System.out.println("> Au revoir !");
+        this.exited = true;
+        this.base.sauvegarder(Interpreter.NOM_FICHIER_SER);
         System.exit(0);
     }
 }

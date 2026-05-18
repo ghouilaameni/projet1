@@ -1,5 +1,6 @@
 package pi_doo.sgbd.modele;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,7 +10,8 @@ import pi_doo.sgbd.exception.IndexHorsLimitesException;
 /**
  * Représente une ligne d'une table, contenant une liste de valeurs correspondant aux colonnes du schéma
  */
-public class Ligne {
+public class Ligne implements Serializable {
+    private static final long serialVersionUID = 1L;
     private List<Valeur> valeurs;
 
     /**
