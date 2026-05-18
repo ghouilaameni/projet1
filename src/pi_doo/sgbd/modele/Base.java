@@ -1,24 +1,22 @@
 package pi_doo.sgbd.modele;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.Map;
 
-import pi_doo.sgbd.requete.Selection;
 import pi_doo.sgbd.condition.Condition;
+import pi_doo.sgbd.exception.SelectionException;
 import pi_doo.sgbd.exception.TableDejaExistanteException;
 import pi_doo.sgbd.exception.TableInexistanteException;
-import pi_doo.sgbd.exception.SelectionException;
-import pi_doo.sgbd.exception.ColonneDejaExistanteException;
+import pi_doo.sgbd.requete.Selection;
 
 /**
  * Représente une base de données contenant plusieurs tables.
  */
 public class Base{
-    private String nom; 
+    private String nom;
     private Map<String, Table> tables;
 
     /**

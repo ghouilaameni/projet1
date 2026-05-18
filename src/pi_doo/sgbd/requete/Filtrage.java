@@ -1,12 +1,11 @@
 package pi_doo.sgbd.requete;
 
 import java.util.List;
-import java.util.ArrayList;
 
-import pi_doo.sgbd.modele.Table;
-import pi_doo.sgbd.modele.Schema;
-import pi_doo.sgbd.modele.Ligne;
 import pi_doo.sgbd.condition.Condition;
+import pi_doo.sgbd.modele.Ligne;
+import pi_doo.sgbd.modele.Schema;
+import pi_doo.sgbd.modele.Table;
 
 /**
  * Classe utilitaire pour filtrer les lignes d'une table en fonction d'une condition

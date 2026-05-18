@@ -1,12 +1,11 @@
 package pi_doo.sgbd.condition;
 
+import pi_doo.sgbd.exception.ConditionInvalideException;
+import pi_doo.sgbd.exception.TypeIncompatibleException;
+import pi_doo.sgbd.modele.Ligne;
 import pi_doo.sgbd.modele.Schema;
 import pi_doo.sgbd.modele.TypeColonne;
 import pi_doo.sgbd.modele.Valeur;
-import pi_doo.sgbd.modele.Ligne;
-import pi_doo.sgbd.exception.TypeIncompatibleException;
-import pi_doo.sgbd.exception.ConditionInvalideException;
-import pi_doo.sgbd.exception.SGBDException;
 
 /**
  * Représente une condition de comparaison entre deux opérandes

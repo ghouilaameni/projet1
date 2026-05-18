@@ -100,21 +100,19 @@ public class Schema {
     /**
      * Affiche les détails du schéma, y compris les colonnes et leurs types
      */
-    
     public void afficher() {
         System.out.println("Schéma:");
         for (Colonne c : this.colonnes) {
             c.afficher();
         }
     }
- 
-     /**
+
+    /**
      * Vérifie si deux schémas sont égaux en comparant leurs colonnes.
      * 
      * @param o l'objet à comparer
      * @return true si les schémas sont égaux, false sinon
      */
-
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -127,8 +125,6 @@ public class Schema {
      * Génère un code de hachage pour le schéma en fonction de ses colonnes
      * @return le code de hachage du schéma
      */
-
-
     @Override
     public int hashCode() {
         return this.colonnes.hashCode();

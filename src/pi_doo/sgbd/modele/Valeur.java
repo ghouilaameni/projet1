@@ -62,6 +62,11 @@ public class Valeur {
         return this.type;
     }
 
+    /**
+     * Vérifie si deux valeurs sont égales.
+     * @param o l'objet à comparer
+     * @return true si les valeurs sont égales, false sinon
+     */
     @Override
     public boolean equals(Object o) {
         if (o == null || this.getClass() != o.getClass()) {
@@ -72,11 +77,19 @@ public class Valeur {
         }
     }
 
+    /**
+     * Retourne le code de hachage de la valeur
+     * @return le code de hachage
+     */
     @Override
     public int hashCode() {
         return java.util.Objects.hash(this.type, this.valeur);
     }
 
+    /**
+     * Retourne une représentation textuelle de la valeur
+     * @return la chaîne de caractères représentant la valeur
+     */
     @Override
     public String toString() {
         return this.valeur.toString();
