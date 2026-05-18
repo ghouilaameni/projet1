@@ -44,11 +44,7 @@ public class ConditionComparaison implements Condition{
     }
 
     /**
-<<<<<<< HEAD
-     * Vérifie si deux types de colonnes sont compatibles pour une comparaison
-=======
      * Vérifie si les types de deux colonnes sont compatibles pour la comparaison
->>>>>>> 5788195a90be4fa7afba0b5f4a0d68fd949483c3
      * 
      * @param typeA le type de la première colonne
      * @param typeB le type de la deuxième colonne
@@ -62,14 +58,8 @@ public class ConditionComparaison implements Condition{
         boolean condB = typeB.equals(TypeColonne.INT) || typeB.equals(TypeColonne.SERIAL);
         return condA && condB;
     }
-<<<<<<< HEAD
-
-    /**
-     * Gère la comparaison de deux chaînes de caractères
-=======
     /**
      * Gère la comparaison de deux valeurs de type chaîne de caractères.
->>>>>>> 5788195a90be4fa7afba0b5f4a0d68fd949483c3
      * 
      * @param a la première valeur
      * @param b la deuxième valeur
@@ -86,11 +76,7 @@ public class ConditionComparaison implements Condition{
     }
 
     /**
-<<<<<<< HEAD
-     * Gère la comparaison de deux entiers
-=======
      * Gère la comparaison de deux valeurs de type entier.
->>>>>>> 5788195a90be4fa7afba0b5f4a0d68fd949483c3
      * 
      * @param a la première valeur
      * @param b la deuxième valeur
