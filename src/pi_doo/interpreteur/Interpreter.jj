@@ -71,10 +71,13 @@ public class Interpreter {
         Interpreter.affichageDebut();
         if (args.length == 0) {
             Interpreter parser = new Interpreter(new Base("mabase"), System.in);
-            try {
-                parser.Start();
-            } catch (ParseException e) {
-                throw new InterpreteurException("Erreur de syntaxe: " + e.getMessage());
+            while (!parser.exited) {
+                try {
+                    parser.Start();
+                } catch (ParseException e) {
+                    System.out.println("Erreur de syntaxe : " + e.getMessage());
+                    parser.ReInit(System.in);
+                }
             }
         }
     }

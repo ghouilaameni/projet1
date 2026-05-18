@@ -84,7 +84,7 @@ public class ConditionComparaison implements Condition{
      */
     public boolean comparer(Valeur a, Valeur b) {
         if (!typesCompatibles(a.getType(), b.getType())) {
-            throw new TypeIncompatibleException(String.format("Erreur: Types incompatibles pour la comparaison : %s et %s", a.getType(), b.getType()));
+            throw new TypeIncompatibleException(String.format("> Erreur: Types incompatibles pour la comparaison : %s et %s", a.getType(), b.getType()));
         }
 
         if (a.getType().equals(TypeColonne.VARCHAR)) {

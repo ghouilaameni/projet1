@@ -40,7 +40,7 @@ public class Base{
      */
     public Table getTable(String nomTable) {
         if (!this.contientTable(nomTable)){
-            throw new TableInexistanteException(String.format("La table %s n'existe pas", nomTable));
+            throw new TableInexistanteException(String.format("> Erreur: La table %s n'existe pas", nomTable));
         }
         return tables.get(nomTable);
     }
@@ -98,7 +98,7 @@ public class Base{
      */
     public void supprimerTable(String idTable) {
         if (!this.contientTable(idTable)) {
-            throw new TableInexistanteException(String.format("La table %s n'existe pas dans la base %s", idTable, nom));
+            throw new TableInexistanteException(String.format("> Erreur: La table %s n'existe pas dans la base %s", idTable, nom));
         }
         tables.remove(idTable);
     }
@@ -113,7 +113,7 @@ public class Base{
      */
     public void insererLigne(String idTable, List<String> colonnes, List<Valeur> valeurs) {
         if (!this.contientTable(idTable)) {
-            throw new TableInexistanteException(String.format("La table %s n'existe pas dans la base %s", idTable, nom));
+            throw new TableInexistanteException(String.format("> Erreur: La table %s n'existe pas dans la base %s", idTable, nom));
         }
         this.getTable(idTable).insererLigne(colonnes, valeurs);
     }
@@ -127,7 +127,7 @@ public class Base{
      */
     public int supprimerLignes(String idTable, Condition condition) {
         if (!this.contientTable(idTable)) {
-            throw new TableInexistanteException("La table " + idTable + " n'existe pas dans la base " + nom);
+            throw new TableInexistanteException(String.format("> Erreur: La table %s n'existe pas dans la base %s", idTable, nom));
         }
         return this.getTable(idTable).supprimerLignes(condition);
     }
@@ -138,7 +138,7 @@ public class Base{
      * @param aliasNomTables la map des alias vers les noms de tables
      * @param colonnesSelectionnees la liste des colonnes à sélectionner
      * @param condition la condition de filtrage
-     * @return une nouvelle table contenant les lignes sélectionnées
+     * @return une nouvelle table contenant les lignes selectionnées
      * @throws SelectionException si les tables ou la condition sont invalides
      */
     public Table selectionner(LinkedHashMap<String, String> aliasNomTables, List<String> colonnesSelectionnees, Condition condition) {

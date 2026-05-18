@@ -34,11 +34,11 @@ public class Projection {
      */
     public static Table projeter(Table table, List<String> colonnesSelectionnees) {
         if (!Projection.colonnesValides(table.getSchema(), colonnesSelectionnees)) {
-            throw new SelectionException("Les colonnes sélectionnées ne sont pas valides pour la projection");
+            throw new SelectionException("> Erreur: Les colonnes selectionnées ne sont pas valides pour la projection");
         }
         Schema schemaTable = table.getSchema();
 
-        // Crée le schéma de la table result en ne gardant que les colonnes sélectionnées
+        // Crée le schéma de la table result en ne gardant que les colonnes selectionnées
         LinkedHashSet<Colonne> colonnesSchema = new LinkedHashSet<>();
         List<Integer> indexColonnesSelectionnees = new ArrayList<>();
 
@@ -52,7 +52,7 @@ public class Projection {
         Schema schemaResultat = new Schema(colonnesSchema);
         Table resultat = new Table(table.getIdTable() + "_projection", schemaResultat);
         
-        // Projette les lignes de la table en ne gardant que les valeurs des colonnes sélectionnées
+        // Projette les lignes de la table en ne gardant que les valeurs des colonnes selectionnées
         List<Ligne> lignesProjetees = new ArrayList<>();
 
         for (Ligne ligne : table.getLignes()) {
