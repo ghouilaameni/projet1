@@ -5,7 +5,6 @@ package pi_doo.sgbd.exception;
  * Par exemple, lors de l'exécution d'une requête qui fait référence à une table inexistante.
  */
 public class TableInexistanteException extends TableException {
-    
         /**
         * @param message Le message d'erreur à afficher lorsque l'exception est levée.
         */

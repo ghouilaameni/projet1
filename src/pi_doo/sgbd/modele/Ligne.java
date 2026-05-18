@@ -1,8 +1,8 @@
 package pi_doo.sgbd.modele;
 
-import java.util.List;
-import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import pi_doo.sgbd.exception.IndexHorsLimitesException;
 
@@ -56,6 +56,12 @@ public class Ligne {
         System.out.println(sb.toString());
     }
 
+    /**
+     * Vérifie si deux lignes sont égales
+     * 
+     * @param o l'objet à comparer
+     * @return true si les lignes sont égales, false sinon
+     */
     @Override
     public boolean equals(Object o) {
         if (o == null || this.getClass() != o.getClass()) {
@@ -66,11 +72,21 @@ public class Ligne {
         }
     }
 
+    /**
+     * Retourne le code de hachage de la ligne
+     * 
+     * @return le code de hachage
+     */
     @Override
     public int hashCode() {
         return java.util.Objects.hash(this.valeurs);
     }
 
+    /**
+     * Retourne une représentation textuelle de la ligne
+     * 
+     * @return la chaîne de caractères représentant la ligne
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
