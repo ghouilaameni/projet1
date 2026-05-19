@@ -86,19 +86,6 @@ public class Schema implements Serializable {
     }
 
     /**
-     * Vérifie si une valeur est valide pour une colonne donnée en fonction de son type
-     * 
-     * @param idColonne l'identifiant de la colonne
-     * @param valeur la valeur à vérifier
-     * @return true si la valeur est valide, false sinon
-     * @throws ColonneInexistanteException si la colonne n'existe pas dans le schéma
-     */
-    public boolean valeurValide(String idColonne, Valeur valeur)  {
-        Colonne colonne = this.getColonne(idColonne);
-        return colonne.getTypeColonne().equals(valeur.getType());
-    }
-
-    /**
      * Vérifie si deux schémas sont égaux en comparant leurs colonnes.
      * 
      * @param o l'objet à comparer

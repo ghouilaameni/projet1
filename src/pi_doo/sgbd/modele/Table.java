@@ -26,8 +26,6 @@ public class Table implements Serializable {
     private Schema schema;
     /** La liste des lignes de la table */
     private List<Ligne> lignes;
-    /** Relie chaque colonne de type SERIAL à son compteur actuel */
-    private Map<String, Integer> compteursSerial; // Relie chaque colonne de type SERIAL à son compteur actuel
     private static final int MIN_LONGUEUR_TO_STRING = 15;
 
     /**
@@ -40,7 +38,6 @@ public class Table implements Serializable {
         this.idTable = idTable;
         this.schema = schema;
         this.lignes = new ArrayList<>();
-        this.compteursSerial = new HashMap<>();
     }
 
     /**

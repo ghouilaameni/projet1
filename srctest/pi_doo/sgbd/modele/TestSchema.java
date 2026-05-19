@@ -75,14 +75,6 @@ public class TestSchema {
         ));
     }
 
-    @Test
-    public void testSchemaValeurValide() {
-        assertThat(this.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.SERIAL, 1)), is(true));
-        assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.VARCHAR, "Test")), is(true));
-        assertThat(this.schema.valeurValide("ColonneTest", new Valeur(TypeColonne.VARCHAR, "Test")), is(false));
-        assertThat(this.schema.valeurValide("ColonneTest2", new Valeur(TypeColonne.SERIAL, 1)), is(false));
-    }
-
     @Test(expected=ColonneDejaExistanteException.class)
     public void testSchemaValeurValideColonneDejaExistante() {
         new Schema(new LinkedHashSet<>(Arrays.asList(

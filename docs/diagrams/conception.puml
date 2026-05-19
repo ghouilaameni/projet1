@@ -1,22 +1,43 @@
 @startuml
-
 modele.Base *-- "*" modele.Table
 modele.Table *-- "*" modele.Ligne
 modele.Table *-- "1" modele.Schema
 modele.Schema *-- "*" modele.Colonne
 modele.Ligne *-- "*" modele.Valeur
 
-modele.Valeur --> modele.TypeColonne
-modele.Colonne --> modele.TypeColonne
+modele.Base ..> modele.Valeur
+modele.Valeur ..> modele.TypeColonne
+modele.Colonne ..> modele.TypeColonne
+modele.Base ..> condition.Condition
+modele.Base ..> modele.Table
+modele.Base ..> modele.Schema
+modele.Table ..> modele.Ligne
+modele.Table ..> modele.Valeur
+modele.Table ..> condition.Condition
+modele.Schema ..> modele.Colonne
+modele.Schema ..> modele.Valeur
 
-modele.Base --> modele.Ligne
+requete.Selection ..> modele.Base
+requete.Selection ..> condition.Condition
+requete.Selection --> requete.ProduitCartesien
+requete.Selection --> requete.Filtrage
+requete.Selection --> requete.Projection
 
-condition.Condition --> modele.Ligne
-condition.Operande --> modele.Ligne
-condition.ConditionComparaison --> condition.Operande
-condition.ConditionComparaison --> condition.OperateurComparaison
-condition.ConditionLogique --> condition.Condition
-condition.ConditionLogique --> condition.OperateurLogique
+requete.Filtrage ..> modele.Table
+requete.Filtrage ..> condition.Condition
+requete.ProduitCartesien ..> modele.Table
+requete.ProduitCartesien ..> modele.Ligne
+requete.Projection..> modele.Table
+requete.Projection..> modele.Schema
+
+condition.Condition ..> modele.Ligne
+condition.Condition ..> modele.Schema
+condition.ConditionComparaison ..> modele.Valeur
+condition.ConditionComparaison ..> modele.TypeColonne
+condition.ConditionComparaison "1" *-- condition.Operande
+condition.ConditionComparaison "1" *-- condition.OperateurComparaison
+condition.ConditionLogique *-- condition.Condition
+condition.ConditionLogique "1" *-- condition.OperateurLogique
 
 package modele {
     class Base {
@@ -33,16 +54,16 @@ package modele {
         +insererLigne(idTable : String, colonnes : List<String>, valeurs : List<Valeur>) : void
         +supprimerLignes(idTable : String, condition Condition) : int
         +selectionner(aliasNomTables : LinkedHashMap<String, String>, colonnesSelectionnees : List<String>, condition : Condition) : Table
-        +toString() : String
+        +sauvegarder(chemin : String) : void
+        {static} +charger(chemin : String) : Base
     }
 
     class Table {
         {static} -compteurSerialGlobal : int = 1
+        {static} -MIN_LONGUEUR_TO_STRING : int = 15
         -idTable : String
         -schema : Schema
         -lignes : List<Ligne>
-        -compteursSerial : Map<String, Integer>
-        {static} -MIN_LONGUEUR_TO_STRING : int = 15
 
         +Table(idTable : String, schema : Schema)
         -colonnesValides(colonnes : List<String>) : boolean
@@ -57,7 +78,6 @@ package modele {
         +getLignes() : List<Ligne>
         +getIdTable() : String
         -formatString(s : String) : String
-        +toString() : String
     }
 
     class Schema {
@@ -68,10 +88,6 @@ package modele {
         +contientColonne(idColonne : String) : boolean
         +getColonne(idColonne : String) : Colonne
         +getColonnes() : List<Colonne>
-        +valeurValide(idColonne : String, valeur : Valeur) : boolean
-        +equals(o : Object) : boolean
-        +hashCode() : int
-        +toString() : String
     }
 
     class Colonne {
@@ -81,9 +97,6 @@ package modele {
         +Colonne(idColonne : String, type : TypeColonne)
         +getIdColonne() : String
         +getTypeColonne() : TypeColonne
-        +equals(o : Object) : boolean
-        +hashCode() : int
-        +toString() : String
     }
 
     class Ligne {
@@ -92,9 +105,6 @@ package modele {
         +Ligne(valeurs : List<Valeur>)
         +getValeur(index : int) : Valeur
         +getValeurs() : List<Valeur>
-        +equals(o : Object) : boolean
-        +hashCode() : int
-        +toString() : String
     }
 
     class Valeur {
@@ -111,7 +121,7 @@ package modele {
         +toString() : String
     }
 
-    enum TypeColonne implements Serializable{
+    enum TypeColonne {
         VARCHAR
         INT
         SERIAL
@@ -175,24 +185,6 @@ package condition {
     }
 }
 
-package exception {
-    class SGBDException extends Exception {}
-    class ModeleException extends SGBDException {}
-    class TableException extends ModeleException {}
-    class TableInexistanteException extends TableException {}
-    class TableDejaExistanteException extends TableException {}
-    class ColonneInexistanteException extends TableException {}
-    class ColonneDejaExistanteException extends TableException {}
-    class LigneException extends ModeleException {}
-    class InsertionException extends LigneException {}
-    class NombreValeursInvalideException extends InsertionException {}
-    class TypeIncompatibleException extends LigneException {}
-    class IndexHorsLimitesException extends LigneException {}
-    class ConditionInvalideException extends ModeleException {}
-    class InterpreteurException extends RuntimeException{}
-    class SelectionException extends SGBDException{}
-}
-
 package requete {
     class Filtrage {
         {static} +filtrer(table : Table, condition : Condition) : Table
@@ -205,13 +197,12 @@ package requete {
 
     class Projection {
         {static} -colonnesValides(schema : Schema, colonnesSelectionnees : List<String>) : boolean
-        {static} -projeter(table Table, colonnesSelectionnees : List<String>) : Table
+        {static} +projeter(table Table, colonnesSelectionnees : List<String>) : Table
     }
 
     class Selection {
         {static} -getAliasTables(base : Base, aliasNomTables LinkedHashMap<String, String>) : LinkedHashMap<String, Table>
-        {static} +selectionner(base Base, aliasNomTables : LinkedHashMap<String, String>) : Table
+        {static} +selectionner(base Base, aliasNomTables : LinkedHashMap<String, String>, colonnesSelectionnees : List<String>, condition : Condition) : Table
     }
 }
-
 @enduml
