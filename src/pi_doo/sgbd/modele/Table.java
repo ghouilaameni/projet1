@@ -226,7 +226,6 @@ public class Table implements Serializable {
      * @param index l'index de la ligne à retourner
      * @return la ligne à l'index donné
      */
-
     public Ligne getLigne(int index){
        return this.lignes.get(index);
     }
