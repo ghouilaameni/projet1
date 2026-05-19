@@ -18,6 +18,9 @@ import pi_doo.sgbd.exception.ColonneDejaExistanteException;
  * Classe utilitaire pour effectuer le produit cartésien
  */
 public class ProduitCartesien {
+    /** Constructeur par défaut */
+    public ProduitCartesien() {}
+
     private static List<Ligne> combinerLignesTables(List<Map.Entry<String, Table>> tablesEntries) {
         List<Ligne> lignesCombinees = new ArrayList<>();
         List<List<Valeur>> lignesAccumulees = new ArrayList<>();

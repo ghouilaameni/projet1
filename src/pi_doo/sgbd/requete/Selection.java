@@ -13,6 +13,9 @@ import pi_doo.sgbd.exception.TableInexistanteException;
  * Classe utilitaire pour effectuer une sélection sur la base de données en combinant les opérations de produit cartésien, filtrage et projection
  */
 public class Selection {
+    /** Constructeur par défaut */
+    public Selection() {}
+
     private static LinkedHashMap<String, Table> getAliasTables(Base base, LinkedHashMap<String, String> aliasNomTables) {
         LinkedHashMap<String, Table> aliasTables = new LinkedHashMap<>();
         for (Map.Entry<String, String> paire : aliasNomTables.entrySet()) {

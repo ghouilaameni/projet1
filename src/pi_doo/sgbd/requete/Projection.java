@@ -15,6 +15,9 @@ import pi_doo.sgbd.exception.SelectionException;
  * Classe utilitaire pour projeter les lignes d'une table en fonction d'une liste de colonnes
  */
 public class Projection {
+    /** Constructeur par défaut */
+    public Projection() {}
+
     private static boolean colonnesValides(Schema schema, List<String> colonnesSelectionnees) {
         for (String idColonne : colonnesSelectionnees) {
             if (!schema.contientColonne(idColonne)) {
