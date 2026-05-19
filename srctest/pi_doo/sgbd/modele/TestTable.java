@@ -15,11 +15,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashSet;
 
-import pi_doo.sgbd.exception.InsertionException;
 import pi_doo.sgbd.condition.ConditionComparaison;
 import pi_doo.sgbd.condition.OperateurComparaison;
 import pi_doo.sgbd.condition.OperandeColonne;
 import pi_doo.sgbd.condition.OperandeValeur;
+import pi_doo.sgbd.exception.NombreValeursInvalideException;
+import pi_doo.sgbd.exception.ColonneInexistanteException;
+import pi_doo.sgbd.exception.LigneException;
 
 public class TestTable {
     private static LinkedHashSet<Colonne> setColonnes;
@@ -111,7 +113,7 @@ public class TestTable {
         assertThat(ligne2.getValeur(table2.getSchema().getIndexColonne("ColonneTest5")).getString(), equalTo("Test3"));
     }
 
-    @Test(expected=InsertionException.class)
+    @Test(expected=NombreValeursInvalideException.class)
     public void testTableInsererException() {
         this.table.insererLigne(
             TestTable.listColonnesString,
@@ -119,7 +121,7 @@ public class TestTable {
         );
     }
 
-    @Test(expected=InsertionException.class)
+    @Test(expected=ColonneInexistanteException.class)
     public void testTableInsererException2() {
         this.table.insererLigne(
             TestTable.listColonnes2String,
@@ -127,7 +129,7 @@ public class TestTable {
         );
     }
 
-    @Test(expected=InsertionException.class)
+    @Test(expected=LigneException.class)
     public void testTableInsererException3() {
         this.table.insererLigne(
             TestTable.listColonnesString,
@@ -138,7 +140,7 @@ public class TestTable {
         );
     }
 
-    @Test(expected=InsertionException.class)
+    @Test(expected=LigneException.class)
     public void testTableInsererException4() {
         this.table.insererLigne(
             TestTable.listColonnesString,
