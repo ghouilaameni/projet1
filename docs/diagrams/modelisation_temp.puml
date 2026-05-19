@@ -1,0 +1,84 @@
+@startuml
+
+package modele {
+
+    class BaseDeDonnees {
+        -nom
+    }
+
+    class Table {
+        -nom
+    }
+
+    class Schema {
+    }
+
+    class Colonne {
+        -nom
+    }
+
+    class Ligne {
+    }
+
+    class Valeur {
+        -contenu
+    }
+
+    enum TypeColonne {
+        INT
+        SERIAL
+        VARCHAR
+    }
+}
+
+package condition {
+
+    interface Condition
+
+    class ConditionComparaison
+
+    class ConditionLogique
+
+    interface Operande
+
+    class OperandeColonne
+
+    class OperandeValeur
+
+    enum OperateurComparaison {
+        EGAL
+        SUPERIEUR
+        INFERIEUR
+    }
+
+    enum OperateurLogique {
+        ET
+        OU
+    }
+}
+
+modele.BaseDeDonnees "1" *-- "0..*" modele.Table
+modele.Table "1" *-- "1" modele.Schema
+modele.Table "1" *-- "0..*" modele.Ligne
+modele.Schema "1" *-- "1..*" modele.Colonne
+modele.Ligne "1" *-- "0..*" modele.Valeur
+
+modele.Colonne "1" --> "1" modele.TypeColonne
+modele.Valeur "1" --> "1" modele.TypeColonne
+
+condition.Condition <|.. condition.ConditionComparaison
+condition.Condition <|.. condition.ConditionLogique
+
+condition.Operande <|.. condition.OperandeColonne
+condition.Operande <|.. condition.OperandeValeur
+
+condition.ConditionComparaison "1" --> "2" condition.Operande
+condition.ConditionComparaison "1" --> "1" condition.OperateurComparaison
+
+condition.ConditionLogique "1" --> "2" condition.Condition
+condition.ConditionLogique "1" --> "1" condition.OperateurLogique
+
+condition.OperandeColonne --> modele.Colonne
+condition.OperandeValeur --> modele.Valeur
+
+@enduml

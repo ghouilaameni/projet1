@@ -1,0 +1,19 @@
+@startuml
+package exception {
+    class SGBDException extends RuntimeException {}
+    class ModelException extends SGBDException {}
+    class TableException extends ModelException {}
+    class TableInexistanteException extends ModelException {}
+    class TableDejaExistanteException extends ModelException {}
+    class ColonneInexistanteException extends TableException {}
+    class ColonneDejaExistanteException extends TableException {}
+    class LigneException extends ModelException {}
+    class InsertionException extends TableException {}
+    class NombreValeursInvalideException extends InsertionException {}
+    class TypeIncompatibleException extends LigneException {}
+    class IndexHorsLimitesException extends LigneException {}
+    class ConditionInvalideException extends ModelException {}
+    class InterpreteurException extends RuntimeException{}
+    class SelectionException extends SGBDException{}
+}
+@enduml

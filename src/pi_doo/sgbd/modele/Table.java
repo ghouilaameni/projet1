@@ -10,7 +10,6 @@ import java.util.Map;
 
 import pi_doo.sgbd.condition.Condition;
 import pi_doo.sgbd.exception.ColonneInexistanteException;
-import pi_doo.sgbd.exception.InsertionException;
 import pi_doo.sgbd.exception.LigneException;
 import pi_doo.sgbd.exception.NombreValeursInvalideException;
 
@@ -26,8 +25,6 @@ public class Table implements Serializable {
     private Schema schema;
     /** La liste des lignes de la table */
     private List<Ligne> lignes;
-    /** Relie chaque colonne de type SERIAL à son compteur actuel */
-    private Map<String, Integer> compteursSerial; // Relie chaque colonne de type SERIAL à son compteur actuel
     private static final int MIN_LONGUEUR_TO_STRING = 15;
 
     /**
@@ -40,7 +37,6 @@ public class Table implements Serializable {
         this.idTable = idTable;
         this.schema = schema;
         this.lignes = new ArrayList<>();
-        this.compteursSerial = new HashMap<>();
     }
 
     /**
@@ -109,9 +105,9 @@ public class Table implements Serializable {
      */
     private Ligne genererLigne(List<String> colonnes, List<Valeur> valeurs) {
         if (!this.colonnesValides(colonnes)) {
-            throw new InsertionException("Une ou plusieurs colonnes sont manquantes pour l'insertion");
+            throw new ColonneInexistanteException("Une ou plusieurs colonnes sont manquantes pour l'insertion");
         } else if (colonnes.size() != valeurs.size()) {
-            throw new InsertionException("Le nombre de colonnes et de valeurs doit être égal");
+            throw new NombreValeursInvalideException("Le nombre de colonnes et de valeurs doit être égal");
         }
 
         List<Valeur> listeValeurs = new ArrayList<>();
@@ -143,7 +139,7 @@ public class Table implements Serializable {
     public void insererLigne(List<String> colonnes, List<Valeur> valeurs) {
         Ligne ligne = this.genererLigne(colonnes, valeurs);
         if (!this.ligneValide(ligne)) {
-            throw new InsertionException("La ligne ne correspond pas au schéma de la table " + this.idTable);
+            throw new LigneException("La ligne ne correspond pas au schéma de la table " + this.idTable);
         }
         this.lignes.add(ligne);
     }
@@ -157,7 +153,7 @@ public class Table implements Serializable {
     public void insererLignes(List<Ligne> lignes) {
         for (Ligne ligne : lignes) {
             if (!this.ligneValide(ligne)) {
-                throw new InsertionException("Une ligne ne correspond pas au schéma de la table " + this.idTable);
+                throw new LigneException("Une ligne ne correspond pas au schéma de la table " + this.idTable);
             }
         }
         this.lignes.addAll(lignes);

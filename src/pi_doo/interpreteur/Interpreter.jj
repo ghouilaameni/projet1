@@ -394,7 +394,7 @@ void commandeDrop() :
 {Token tableName;}
 {
     <DROP> tableName=<ID>
-    {  
+    {
         try {
             this.base.supprimerTable(tableName.image);
             System.out.println(String.format("> Table %s supprimée.", tableName.image));

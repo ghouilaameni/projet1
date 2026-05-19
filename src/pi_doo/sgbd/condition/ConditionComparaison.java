@@ -58,6 +58,7 @@ public class ConditionComparaison implements Condition{
         boolean condB = typeB.equals(TypeColonne.INT) || typeB.equals(TypeColonne.SERIAL);
         return condA && condB;
     }
+
     /**
      * Gère la comparaison de deux valeurs de type chaîne de caractères.
      * 
