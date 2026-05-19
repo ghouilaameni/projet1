@@ -226,6 +226,12 @@ public class Table implements Serializable {
      * @param index l'index de la ligne à retourner
      * @return la ligne à l'index donné
      */
+
+    public Ligne getLigne(int index){
+       return this.lignes.get(index);
+    }
+
+
     private String formatString(String s) {
         return s + " ".repeat(Math.max(0, Table.MIN_LONGUEUR_TO_STRING - s.length()));
     }
