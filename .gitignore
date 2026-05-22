@@ -6,4 +6,6 @@ src/pi_doo/interpreteur/*.java
 doc/
 *.DS_Store
 
+*.svg
+
 .vscode/

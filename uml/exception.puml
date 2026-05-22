@@ -8,8 +8,7 @@ package exception {
     class ColonneInexistanteException extends TableException {}
     class ColonneDejaExistanteException extends TableException {}
     class LigneException extends ModelException {}
-    class InsertionException extends TableException {}
-    class NombreValeursInvalideException extends InsertionException {}
+    class NombreValeursInvalideException extends TableException {}
     class TypeIncompatibleException extends LigneException {}
     class IndexHorsLimitesException extends LigneException {}
     class ConditionInvalideException extends ModelException {}

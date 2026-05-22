@@ -1,4 +1,5 @@
 #.SILENT: #voir si je laisse en silent ou pas
+.PHONY: all uml
 SRC_DIR=src
 SRC_TEST_DIR=srctest
 SRC_INTERPRETEUR_DIR=src/pi_doo/interpreteur
@@ -17,7 +18,7 @@ SOURCES_TESTS=$(shell find $(SRC_TEST_DIR) -name "*.java")
 
 FILE_JJ=$(SRC_INTERPRETEUR_DIR)/Interpreter.jj
 
-all: interpreteur
+all: doc interpreteur uml
 
 interpreteur: compile
 	javacc -OUTPUT_DIRECTORY=$(SRC_INTERPRETEUR_DIR) $(FILE_JJ)
@@ -43,6 +44,10 @@ doc: compile
 	mkdir -p $(DOC_DIR)
 	javadoc -d $(DOC_DIR) -sourcepath $(SRC_DIR) -subpackages pi_doo
 
+uml: clean
+	java -jar uml/plantuml-1.2026.3.jar --svg uml/*.puml
+
 clean:
 	rm -rf $(BIN_DIR) $(DOC_DIR) $(BIN_TEST_DIR)
 	rm -f $(SRC_INTERPRETEUR_DIR)/*.java
+	rm -rf uml/*.svg
