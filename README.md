@@ -118,6 +118,8 @@ make interpreteur # ou juste `make` directement
 java -cp classes pi_doo.interpreteur.Interpreter NomBase [< NomFichierEnEntree]
 ```
 
+Si vous ne donnez pas de NomFIcherEnEntree alors vous pouvez directement écrire vos commandes SQL. La fermeture correcte de la base et fin du programme Interpreteur ne se fait que lorsque on fait un `exit;`.
+
 ## Attention
 
 L'interpréteur crée des fichiers .ser avec le nom de la base en paramètre. Il faut les supprimés si vous voulez gardé le même nom de base et utiliser des tables avec les mêmes noms. Sinon il risque d'y avoir des lignes doublés ou qui ne devraient pas être présentes.
