@@ -56,13 +56,13 @@ public class TestSchema {
     }
 
     @Test
-    public void testSchemaGetColonne() throws ColonneInexistanteException {
+    public void testSchemaGetColonne() {
         assertThat(this.schema.getColonne("ColonneTest"), equalTo(TestSchema.setColonnes.iterator().next()));
         assertThat(this.schema.getColonne("ColonneTest2"), equalTo(TestSchema.setColonnes.toArray(new Colonne[0])[1]));
     }
 
     @Test(expected=ColonneInexistanteException.class)
-    public void testSchemaGetColonneInexistante() throws ColonneInexistanteException {
+    public void testSchemaGetColonneInexistante() {
         this.schema.getColonne("ColonneInexistante");
     }
 
