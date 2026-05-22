@@ -115,5 +115,9 @@ make test # optionnel
 
 make interpreteur # ou juste `make` directement
 
-java -cp classes pi_doo.interpreteur.Interpreter NomBase [\< NomFichierEnEntree]
+java -cp classes pi_doo.interpreteur.Interpreter NomBase [< NomFichierEnEntree]
 ```
+
+## Attention
+
+L'interpréteur crée des fichiers .ser avec le nom de la base en paramètre. Il faut les supprimés si vous voulez gardé le même nom de base et utiliser des tables avec les mêmes noms. Sinon il risque d'y avoir des lignes doublés ou qui ne devraient pas être présentes.
