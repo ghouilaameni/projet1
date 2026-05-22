@@ -74,7 +74,7 @@ public class Interpreter {
             throw new InterpreteurException("Usage: java pi_doo.interpreteur.Interpreter <nom_base> [< <fichier>]");
         }
         if (args.length == 0) {
-            System.out.println("Usage: java pi_doo.interpreteur.Interpreter <nom_base> [< <fichier>]");
+            System.out.println("Usage: java -cp classes pi_doo.interpreteur.Interpreter <nom_base> [< <fichier>]");
             System.exit(1);
         }
         else if (args.length == 1) {
@@ -220,7 +220,6 @@ void Start() :
 {}
 {
     (commande())*
-    <EOF>
 }
 
 void commande() :

@@ -31,9 +31,6 @@ compile: clean
 print: compile
 	javap -classpath $(BIN_DIR) $(shell find $(CLASSES_DIR) -name "*.class")
 
-run:
-	java -classpath $(BIN_DIR) $(MAIN) < $(FILE)
-
 test: compile
 	mkdir -p $(BIN_TEST_DIR)
 	javac -d $(BIN_TEST_DIR) -classpath $(BIN_TEST_DIR):$(BIN_DIR):$(JUNIT_JAR):$(HAMCREST_JAR) -sourcepath $(SRC_TEST_DIR) $(SOURCES_TESTS)
